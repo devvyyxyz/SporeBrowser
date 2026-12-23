@@ -318,7 +318,7 @@ export default function Mods({ sidebar = false }) {
   return (
     <Panel title="Community mods">
       {error && mods.length === 0 ? (
-        {results}
+        results
       ) : sidebar ? (
         <div className="mods-layout">
           <aside className="mods-sidebar">

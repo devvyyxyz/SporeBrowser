@@ -203,7 +203,7 @@ const CSS = `
 @import url("https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap");
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{margin:0;background:#0b1a2b}
+html,body{margin:0;background-color:#0b1a2b}
 html{scrollbar-gutter:stable;overflow-y:scroll}
 .site{--font:"Comfortaa","Trebuchet MS",sans-serif;min-height:100vh;font:12px/1.5 var(--font);color:#123}
 .site *{box-sizing:border-box}
