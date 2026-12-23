@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import Panel from "../Panel.jsx";
@@ -12,12 +12,15 @@ interface ModsProps {
   sidebar?: boolean;
 }
 
+const PAGE_SIZE = 10;
+
 export default function Mods({ sidebar = false }: ModsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("search") ?? "");
   const [sort, setSort] = useState("downloads");
   const [onlyDownloadable, setOnlyDownloadable] = useState(false);
   const [activeMod, setActiveMod] = useState<Mod | null>(null);
+  const [loadedCount, setLoadedCount] = useState(PAGE_SIZE);
   const { mods, status, error, partial, total, scanned, errors, progress, lastUpdated, load } = useMods({ initial: true });
 
   const updateQuery = useCallback((value: string) => {
@@ -37,12 +40,16 @@ export default function Mods({ sidebar = false }: ModsProps) {
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
+  useEffect(() => {
+    setLoadedCount(PAGE_SIZE);
+  }, [query, sort, onlyDownloadable]);
+
   const trimmedQuery = query.trim();
   const isUserSearch = /^user:.+/i.test(trimmedQuery);
   const authorFilter = isUserSearch ? trimmedQuery.slice(5).trim().toLowerCase() : "";
   const textFilter = isUserSearch ? "" : trimmedQuery.toLowerCase();
 
-  const visible = useMemo(() => {
+  const allVisible = useMemo(() => {
     const items = mods.filter((mod) => {
       if (onlyDownloadable && !mod.downloadUrl) return false;
       if (authorFilter && mod.author.toLowerCase() !== authorFilter) return false;
@@ -66,6 +73,9 @@ export default function Mods({ sidebar = false }: ModsProps) {
     return sorted;
   }, [mods, textFilter, authorFilter, sort, onlyDownloadable]);
 
+  const visible = allVisible.slice(0, loadedCount);
+  const hasMore = loadedCount < allVisible.length;
+
   const hasFilters = Boolean(trimmedQuery || sort !== "downloads" || onlyDownloadable);
 
   const summary = (
@@ -84,6 +94,8 @@ export default function Mods({ sidebar = false }: ModsProps) {
   const listProps = {
     mods,
     visible,
+    allVisibleLength: allVisible.length,
+    hasMore,
     status,
     error,
     partial,
@@ -95,6 +107,7 @@ export default function Mods({ sidebar = false }: ModsProps) {
     onRetry: () => load(false),
     onClearFilters: clearFilters,
     onDownload: setActiveMod,
+    onLoadMore: () => setLoadedCount((prev) => prev + PAGE_SIZE),
   };
 
   return (

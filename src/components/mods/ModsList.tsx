@@ -5,6 +5,8 @@ import ModCard from "./ModCard.tsx";
 interface ModsListProps {
   mods: Mod[];
   visible: Mod[];
+  allVisibleLength: number;
+  hasMore: boolean;
   status: "idle" | "loading" | "refreshing" | "ready";
   error: string | null;
   partial: boolean;
@@ -16,11 +18,14 @@ interface ModsListProps {
   onRetry: () => void;
   onClearFilters: () => void;
   onDownload: (mod: Mod) => void;
+  onLoadMore: () => void;
 }
 
 export default function ModsList({
   mods,
   visible,
+  allVisibleLength,
+  hasMore,
   status,
   error,
   partial,
@@ -32,8 +37,11 @@ export default function ModsList({
   onRetry,
   onClearFilters,
   onDownload,
+  onLoadMore,
 }: ModsListProps) {
   const isLoading = status === "loading" || (status === "refreshing" && mods.length === 0);
+  const allLoaded = mods.length > 0;
+  const showEmpty = allLoaded && allVisibleLength === 0 && !isLoading && !error;
 
   const loadingOrEmpty = isLoading ? (
     <div className="mods-loading" role="status">
@@ -56,10 +64,14 @@ export default function ModsList({
         </button>
       </div>
     </div>
-  ) : visible.length === 0 ? (
+  ) : showEmpty ? (
     <div className="mods-empty">
-      <p>No mods match your filters.</p>
-      <button type="button" className="btn sm" onClick={onClearFilters}>Clear filters</button>
+      <p>{hasFilters ? "No mods match your filters." : "No mods found."}</p>
+      {hasFilters && (
+        <button type="button" className="btn sm" onClick={onClearFilters}>
+          Clear filters
+        </button>
+      )}
     </div>
   ) : null;
 
@@ -77,11 +89,18 @@ export default function ModsList({
         </div>
       )}
       {loadingOrEmpty ?? (
-        <div className="mods-list">
-          {visible.map((mod) => (
-            <ModCard key={mod.unique} mod={mod} onDownload={onDownload} />
-          ))}
-        </div>
+        <>
+          <div className="mods-list">
+            {visible.map((mod) => (
+              <ModCard key={mod.unique} mod={mod} onDownload={onDownload} />
+            ))}
+          </div>
+          {hasMore && visible.length > 0 && (
+            <button type="button" className="btn sm mods-load-more" onClick={onLoadMore}>
+              Load more
+            </button>
+          )}
+        </>
       )}
     </>
   );
