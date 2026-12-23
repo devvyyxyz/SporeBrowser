@@ -3,6 +3,11 @@ import creatureSprite from "../../assets/Sprites/cropped/creature.png";
 import buildingSprite from "../../assets/Sprites/cropped/building.png";
 import landVehicleSprite from "../../assets/Sprites/cropped/land-vehicle.png";
 import adventureSprite from "../../assets/Sprites/cropped/adventure.png";
+import baseGameIcon from "../../assets/icons/BaseGame.png";
+import botPartsIcon from "../../assets/icons/BotPartsDLC.png";
+import creepyCuteIcon from "../../assets/icons/CreepyCuteDLC.png";
+import insectLimbsIcon from "../../assets/icons/InsectLimbsDLC.png";
+import galacticAdventureIcon from "../../assets/icons/GalaticAdventureDLC.png";
 import {
   Clock,
   Star,
@@ -17,7 +22,21 @@ import {
 
 export const TYPES = ["Creatures", "Buildings", "Vehicles", "Adventures"];
 export const STAGES = ["Cell", "Creature", "Tribe", "Civilization", "Space"];
-export const PACKS = ["Creepy & Cute Parts Pack", "Bot Parts Pack", "Galactic Adventures"];
+export const PACKS = [
+  "Base Game",
+  "Creepy & Cute Parts Pack",
+  "Bot Parts Pack",
+  "Insect Limbs DLC",
+  "Galactic Adventures",
+];
+
+const PACK_ICONS: Record<string, string> = {
+  "Base Game": baseGameIcon,
+  "Creepy & Cute Parts Pack": creepyCuteIcon,
+  "Bot Parts Pack": botPartsIcon,
+  "Insect Limbs DLC": insectLimbsIcon,
+  "Galactic Adventures": galacticAdventureIcon,
+};
 
 const ICON_MAP: Record<string, React.ElementType> = {
   Clock,
@@ -333,12 +352,24 @@ export default function CreationsFilters({
       ))}
 
       <h3>Requires</h3>
-      {PACKS.map((entry) => (
-        <label className="check-row" key={entry}>
-          <input type="checkbox" checked={requires.includes(entry)} onChange={() => onToggleRequires(entry)} />
-          {entry}
-        </label>
-      ))}
+      <div className="cat-grid req-grid" role="group" aria-label="Requires">
+        {PACKS.map((entry) => {
+          const selected = requires.includes(entry);
+          return (
+            <button
+              key={entry}
+              type="button"
+              className={`cat-icon ${selected ? "on" : ""}`}
+              aria-pressed={selected}
+              aria-label={entry}
+              title={entry}
+              onClick={() => onToggleRequires(entry)}
+            >
+              <img src={PACK_ICONS[entry]} alt="" />
+            </button>
+          );
+        })}
+      </div>
 
       {tagButtons.length > 0 && (
         <>
