@@ -1,4 +1,4 @@
-import Mods from "../components/Mods.jsx";
+import Mods from "../components/mods/Mods.tsx";
 import LatestCreations from "../components/LatestCreations.jsx";
 
 export default function Home() {

@@ -1,4 +1,4 @@
-import Mods from "../components/Mods.jsx";
+import Mods from "../components/mods/Mods.tsx";
 import PageHero from "../components/PageHero.jsx";
 
 export default function ModsPage() {

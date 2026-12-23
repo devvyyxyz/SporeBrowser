@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { parseModInfo, rateLimitMessage, RateLimitError, ModsFetchError } from "../api/mods.ts";
 
 describe("parseModInfo", () => {
@@ -27,8 +27,14 @@ describe("parseModInfo", () => {
     expect(parseModInfo(`<mod unique="MyMod" displayName="My Mod" installerSystemVersion="$SPOREMOD" />`)).toBeNull();
   });
 
-  it("returns null when optional booleans are missing or undefined", () => {
-    expect(parseModInfo(`<mod unique="MyMod" displayName="My Mod" installerSystemVersion="1.0" isExperimental="false" requiresGalaxyReset="false" />`)).toBeNull();
+  it("defaults missing optional boolean attributes to false", () => {
+    const result = parseModInfo(`<mod unique="MyMod" displayName="My Mod" installerSystemVersion="1.0" isExperimental="false" requiresGalaxyReset="false" />`);
+    expect(result).not.toBeNull();
+    expect(result?.causesSaveDataDependency).toBe(false);
+  });
+
+  it("returns null when an optional boolean has an invalid value", () => {
+    expect(parseModInfo(`<mod unique="M" displayName="D" installerSystemVersion="1.0" isExperimental="false" requiresGalaxyReset="false" causesSaveDataDependency="maybe" />`)).toBeNull();
   });
 
   it("extracts version from version or modVersion attribute", () => {

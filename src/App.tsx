@@ -1,14 +1,14 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
-import Sporepedia from "./pages/Sporepedia.jsx";
-import Mods from "./pages/Mods.jsx";
+import Sporepedia from "./pages/Sporepedia.tsx";
+import Mods from "./pages/Mods.tsx";
 import Publish from "./pages/Publish.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Terms from "./pages/Terms.jsx";
 import Contact from "./pages/Contact.jsx";
 import Account from "./pages/Account.jsx";
-import Creations from "./pages/Creations.jsx";
+import Creations from "./pages/Creations.tsx";
 import Pricing from "./pages/Pricing.jsx";
 import Blog from "./pages/Blog.jsx";
 

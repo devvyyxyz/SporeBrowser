@@ -1,4 +1,4 @@
-import Creations from "../components/Creations.jsx";
+import Creations from "../components/creations/Creations.tsx";
 import PageHero from "../components/PageHero.jsx";
 
 export default function Sporepedia() {

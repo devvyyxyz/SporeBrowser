@@ -18,26 +18,35 @@ A clean, modern React template site built with Vite, React Router, and Lucide Re
 spore-browser-template/
 ├── index.html
 ├── package.json
-├── vite.config.js
+├── vite.config.ts          # Vite config (dev GitHub proxy)
+├── vitest.config.ts        # Vitest config
+├── tsconfig.json           # TypeScript config (strict)
 ├── src/
-│   ├── main.jsx          # React entry point
-│   ├── App.jsx           # Router setup and layout
-│   ├── index.css         # Global styles and CSS variables
-│   ├── assets/
-│   │   ├── images/       # Image assets (PNG, JPG, etc.)
-│   │   ├── backgrounds/  # Background textures and wallpapers
-│   │   ├── icons/        # Iconography and favicon
-│   │   └── banners/      # Banner and hero artwork
+│   ├── main.tsx            # React entry point
+│   ├── App.tsx             # Router setup and layout
+│   ├── api/                # Data-access layer (no UI)
+│   │   ├── types.ts        # Shared API types (Mod, Creation, ...)
+│   │   ├── mods.ts         # GitHub-backed mod fetching + ModInfo.xml parsing
+│   │   ├── creations.ts    # Sporepedia creations API (currently mock-backed)
+│   │   └── index.ts        # Barrel exports
+│   ├── hooks/              # React hooks for data fetching
+│   │   ├── useMods.ts
+│   │   └── useCreations.ts
 │   ├── components/
-│   │   ├── Navbar.jsx    # Sticky navigation with mobile menu
-│   │   ├── Footer.jsx    # Site footer
-│   │   ├── Hero.jsx      # Homepage hero section
-│   │   └── Card.jsx      # Reusable card component
-│   └── pages/
-│       ├── Home.jsx      # Landing page
-│       ├── About.jsx     # About page
-│       ├── Projects.jsx  # Projects showcase
-│       └── Contact.jsx   # Contact form page
+│   │   ├── mods/           # Split Mods UI (ModCard, DownloadDialog, Filters, List, container)
+│   │   └── creations/      # Split Creations UI (Card, Filters, container)
+│   ├── styles/             # Extracted CSS (global, layout, components, mods, creations, blog, footer, pages)
+│   ├── pages/              # Route pages
+│   └── test/               # Vitest setup
+```
+
+## Testing & Typecheck
+
+```bash
+npm install
+npm run typecheck   # tsc --noEmit
+npm run test        # vitest run
+npm run lint        # eslint
 ```
 
 ## Getting Started

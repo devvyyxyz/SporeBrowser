@@ -1,4 +1,4 @@
-import type { ModsPageResult, Mod, ApiError } from "./types.ts";
+import type { ModsPageResult, Mod } from "./types.ts";
 
 const CACHE_KEY = "spore-mod-browser:v1";
 const CACHE_TTL = 10 * 60 * 1000;
@@ -69,7 +69,17 @@ async function fetchRawText(url: string, signal?: AbortSignal): Promise<string |
   return response.text();
 }
 
-export function parseModInfo(xml: string): Mod | null {
+interface ModIdentity {
+  unique: string;
+  displayName: string;
+  description: string;
+  version: string;
+  isExperimental: boolean;
+  requiresGalaxyReset: boolean;
+  causesSaveDataDependency: boolean;
+}
+
+export function parseModInfo(xml: string): ModIdentity | null {
   const document = new DOMParser().parseFromString(xml, "application/xml");
   const root = document.documentElement;
   if (!root || root.nodeName === "parsererror" || document.querySelector("parsererror")) return null;
@@ -131,7 +141,7 @@ function isModAsset(asset: { name?: string | null }): boolean {
   return /\.(sporemod|package)$/i.test(asset?.name ?? "");
 }
 
-function modAsset(release: { assets?: Array<{ name: string | null; browser_download_url: string } } }): { browser_download_url: string; name: string } | null {
+function modAsset(release: { assets?: Array<{ name: string | null; browser_download_url: string }> }): { browser_download_url: string; name: string } | null {
   return (release?.assets ?? []).find(isModAsset) ?? null;
 }
 

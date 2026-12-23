@@ -12,6 +12,7 @@ interface UseModsReturn {
   errors: number;
   progress: { done: number; total: number } | null;
   lastUpdated: number | null;
+  lastUpdated: number | null;
   load: (force?: boolean) => Promise<void>;
   refresh: () => Promise<void>;
 }
