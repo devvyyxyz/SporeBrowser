@@ -1,81 +1,58 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import PageHero from "../components/PageHero.jsx";
+import SporepediaHero from "../components/SporepediaHero.jsx";
 import Creations from "../components/creations/Creations.tsx";
 import CreationCards from "../components/creations/CreationCards.tsx";
 import solarSystemBg from "../assets/backgrounds/SolarSystem.png";
 import { fetchSporeCreations } from "../api/spore.ts";
 import type { Creation } from "../api/types.ts";
 
+const toHeroFeatured = (creation: Creation) => ({
+  number: creation.id,
+  name: creation.name,
+  creator: creation.author,
+  description: creation.description ?? "Explore this creation from the community.",
+  image: creation.imageUrl ?? "",
+  href: `/sporepedia/creations/${creation.id}`,
+  rating: creation.rating,
+});
+
 export default function Sporepedia() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [featured, setFeatured] = useState<Creation | null>(null);
   const [trending, setTrending] = useState<Creation[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const [heroQuery, setHeroQuery] = useState(searchParams.get("q") ?? "");
+  const handleSearch = (q: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    navigate(`/sporepedia?${params.toString()}`);
+  };
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
     Promise.all([
       fetchSporeCreations({ viewType: "FEATURED", length: 1 }),
       fetchSporeCreations({ viewType: "TOP_RATED", length: 6 }),
     ]).then(([featuredResult, trendingResult]) => {
       setFeatured(featuredResult.creations[0] ?? null);
       setTrending(trendingResult.creations);
-      setError(featuredResult.error || trendingResult.error);
-      setLoading(false);
     });
   }, []);
 
-  const handleSearch = (event: React.FormEvent) => {
-    event.preventDefault();
-    const form = event.currentTarget as HTMLFormElement;
-    const formData = new FormData(form);
-    const q = (formData.get("q") as string)?.trim();
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    setSearchParams(params, { replace: true });
-    navigate(`/sporepedia?${params.toString()}`);
-  };
-
-  if (loading) {
-    return (
-      <>
-        <PageHero
-          title="Sporepedia"
-          text="Explore creatures, buildings, and vehicles from the community."
-          backgroundImage={`url(${solarSystemBg})`}
-        />
-        <Creations sidebar title="" />
-      </>
-    );
-  }
-
   return (
     <>
-      <PageHero
-        title="Sporepedia"
-        text="Explore creatures, buildings, and vehicles from the community."
-        backgroundImage={`url(${solarSystemBg})`}
-      >
-        <form className="hero-search" onSubmit={handleSearch}>
-          <input
-            type="search"
-            name="q"
-            placeholder="Search creations…"
-            value={heroQuery}
-            onChange={(event) => setHeroQuery(event.target.value)}
-            aria-label="Search creations"
-          />
-          <button type="submit" className="search-icon" aria-label="Search">
-            🔍
-          </button>
-        </form>
-      </PageHero>
+      <SporepediaHero
+        image={solarSystemBg}
+        featured={featured ? toHeroFeatured(featured) : undefined}
+        initialQuery={searchParams.get("q") ?? ""}
+        key={searchParams.get("q") ?? ""}
+        badge={
+          featured
+            ? `${featured.type.charAt(0).toUpperCase()}${featured.type.slice(1)} of the day`
+            : "Creature of the day"
+        }
+        onSearch={handleSearch}
+      />
 
       {trending.length > 0 && (
         <CreationCards
