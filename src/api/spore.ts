@@ -23,7 +23,7 @@ interface SporeAsset {
 
 function sporeApiUrl(path: string): string {
   const useDevProxy = !import.meta.env.VITE_SPORE_API_URL && import.meta.env.DEV;
-  const API_BASE = import.meta.env.VITE_SPORE_API_URL ?? (import.meta.env.DEV ? "" : "http://www.spore.com");
+  const API_BASE = import.meta.env.VITE_SPORE_API_URL ?? (import.meta.env.DEV ? "" : "https://www.spore.com");
   const PATH_PREFIX = useDevProxy ? "/spore-api" : "";
   return `${API_BASE}${PATH_PREFIX}${path}`;
 }
