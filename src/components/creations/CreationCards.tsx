@@ -23,13 +23,13 @@ const DEFAULT_SAMPLE: TrendingItem[] = [
   { name: "Godzilla (GMK)", creator: "Mateusziquinha", href: "#" },
 ];
 
-export default function CreationCards({ items = DEFAULT_SAMPLE, title = "Most popular new", seeMoreHref = "#" }: CreationCardsProps) {
+export default function CreationCards({ items = DEFAULT_SAMPLE, title = "Most popular new", seeMoreHref }: CreationCardsProps) {
   return (
     <section className="cc">
       <style>{css}</style>
       <header className="cc-head">
         <h2><span className="cc-orb" aria-hidden="true">★</span>{title}</h2>
-        <a className="cc-more" href={seeMoreHref}>See more ▸</a>
+        {seeMoreHref && <a className="cc-more" href={seeMoreHref}>See more ▸</a>}
       </header>
       <ul className="cc-grid">
         {items.map((c) => (

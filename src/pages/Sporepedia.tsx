@@ -65,7 +65,6 @@ export default function Sporepedia() {
             stage: c.stage,
           }))}
           title="Trending"
-          seeMoreHref="/creations"
         />
       )}
 
