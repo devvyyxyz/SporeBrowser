@@ -19,7 +19,7 @@ export default function Layout() {
   const isLoginPage = location.pathname === "/login";
 
   return (
-    <div className="site">
+    <div className="site" style={{ backgroundImage: `url(${bg})`, backgroundRepeat: "repeat", backgroundSize: "307px 307px", backgroundPosition: "center", backgroundColor: "#0b1a2b" }}>
       <style>{CSS}</style>
       <div className="wrap">
         <header>
@@ -106,6 +106,91 @@ export default function Layout() {
                 </li>
               </ul>
             </Panel>
+            <Panel title="Top creators">
+              <ul className="creator-list">
+                <li><span className="rank">#1</span><span className="creator-name">vex</span><span className="creator-count">412 uploads</span></li>
+                <li><span className="rank">#2</span><span className="creator-name">MossKing</span><span className="creator-count">312 uploads</span></li>
+                <li><span className="rank">#3</span><span className="creator-name">comet</span><span className="creator-count">280 uploads</span></li>
+                <li><span className="rank">#4</span><span className="creator-name">tinfoil_tom</span><span className="creator-count">248 uploads</span></li>
+                <li><span className="rank">#5</span><span className="creator-name">Nettle</span><span className="creator-count">186 uploads</span></li>
+              </ul>
+            </Panel>
+            <Panel title="Quick links">
+              <div className="quick-links">
+                <a href="/publish" className="quick-link">Publish a creation</a>
+                <a href="/mods" className="quick-link">Browse mods</a>
+                <a href="/pricing" className="quick-link">Pricing</a>
+                <a href="/help" className="quick-link">Help</a>
+                <a href="/contact" className="quick-link">Contact us</a>
+              </div>
+            </Panel>
+            <Panel title="Trending this week">
+              <ul className="trending-list">
+                <li className="trending-item">
+                  <span className="trending-rank">1</span>
+                  <span className="trending-name">Snapjaw</span>
+                  <span className="trending-dl">402 downloads</span>
+                </li>
+                <li className="trending-item">
+                  <span className="trending-rank">2</span>
+                  <span className="trending-name">Extra Paint Pack</span>
+                  <span className="trending-dl">1,290 downloads</span>
+                </li>
+                <li className="trending-item">
+                  <span className="trending-rank">3</span>
+                  <span className="trending-name">Bug Squasher</span>
+                  <span className="trending-dl">1,560 downloads</span>
+                </li>
+              </ul>
+            </Panel>
+            <Panel title="Tags cloud">
+              <div className="tags-cloud">
+                {["Creature","Building","Vehicle","Mod","Open Source","Parts","QoL","Share safe","Gameplay","Textures","Sounds","UI","Bugfix","Other"].map((tag) => (
+                  <span key={tag} className="tag-chip">{tag}</span>
+                ))}
+              </div>
+            </Panel>
+            <Panel title="News & announcements">
+              <ul className="news-list">
+                <li className="news-item">
+                  <span className="news-date">Dec 20</span>
+                  <span className="news-text">Upload limit raised to 10/day for free accounts.</span>
+                </li>
+                <li className="news-item">
+                  <span className="news-date">Dec 18</span>
+                  <span className="news-text">New mod categories added for Space stage.</span>
+                </li>
+                <li className="news-item">
+                  <span className="news-date">Dec 15</span>
+                  <span className="news-text">Scheduled maintenance on Dec 22, 02:00 UTC.</span>
+                </li>
+                <li className="news-item">
+                  <span className="news-date">Dec 10</span>
+                  <span className="news-text">Winter contest starts! Submit your creatures.</span>
+                </li>
+              </ul>
+            </Panel>
+            <Panel title="Support us">
+              <p className="support-text">Keep Sporepedia Online running. All tiers help fund hosting and development.</p>
+              <div className="support-tiers">
+                <div className="support-tier"><span>Supporter</span><b>$2.99/mo</b></div>
+                <div className="support-tier"><span>Supporter Plus</span><b>$5.99/mo</b></div>
+              </div>
+              <a href="/pricing" className="btn" style={{width:"100%",justifyContent:"center"}}>Choose a tier</a>
+            </Panel>
+            <Panel title="Site status">
+              <div className="site-status">
+                <div className="status-row"><span>Server</span><span className="status-on">Online</span></div>
+                <div className="status-row"><span>Database</span><span className="status-on">Online</span></div>
+                <div className="status-row"><span>Uploads</span><span className="status-on">Online</span></div>
+                <div className="status-row"><span>Uptime</span><span className="status-val">99.9%</span></div>
+                <div className="status-row"><span>Last updated</span><span className="status-val">Dec 23, 2026</span></div>
+              </div>
+            </Panel>
+            <Panel title="Quick search">
+              <input type="search" placeholder="Search the site..." aria-label="Search the site" />
+              <p className="quick-search-hint">Search creations, mods, and members.</p>
+            </Panel>
           </aside>
         </div>
         <Footer />
@@ -120,7 +205,7 @@ const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{margin:0;background:#0b1a2b}
 html{scrollbar-gutter:stable;overflow-y:scroll}
-.site{--font:"Comfortaa","Trebuchet MS",sans-serif;min-height:100vh;font:12px/1.5 var(--font);color:#123;background-color:#0b1a2b;background-image:url("${bg}");background-repeat:repeat;background-size:307px 307px;background-position:center;background-attachment:fixed}
+.site{--font:"Comfortaa","Trebuchet MS",sans-serif;min-height:100vh;font:12px/1.5 var(--font);color:#123}
 .site *{box-sizing:border-box}
 .wrap{max-width:960px;margin:0 auto;padding:12px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 header{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:10px;background-color:#1270c4;background-image:linear-gradient(#7fd0ff,#2a8ee0 49%,#1270c4 50%,#2286d8);color:#fff;text-shadow:0 1px 1px #024;border:0;transition:none}
@@ -185,6 +270,36 @@ h1{font:bold 28px/1.2 var(--font);margin:0;max-width:420px}
 .activity-action{color:#33506b}
 .activity-target{font-weight:800;color:#1f55b8}
 .activity-time{font:800 10px Tahoma,Verdana,sans-serif;color:#6b829c}
+.creator-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.creator-list li{display:flex;align-items:center;gap:6px;padding:4px 6px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;font:700 11px Tahoma,Verdana,sans-serif;color:#123}
+.rank{font-weight:800;color:#33506b;min-width:24px}
+.creator-name{font-weight:800;color:#1f55b8;flex:1}
+.creator-count{font:800 10px Tahoma,Verdana,sans-serif;color:#5a76ad}
+.quick-links{display:flex;flex-direction:column;gap:6px}
+.quick-link{display:block;padding:6px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;text-decoration:none;font:700 12px Tahoma,Verdana,sans-serif;color:#123}
+.quick-link:hover{text-decoration:none;background-color:#e6f1fb}
+.trending-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.trending-item{display:flex;align-items:center;gap:6px;padding:6px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;font:700 11px Tahoma,Verdana,sans-serif;color:#123}
+.trending-rank{font-weight:800;color:#33506b;min-width:16px}
+.trending-name{font-weight:800;color:#1f55b8;flex:1}
+.trending-dl{font:800 10px Tahoma,Verdana,sans-serif;color:#5a76ad}
+.tags-cloud{display:flex;flex-wrap:wrap;gap:4px}
+.tag-chip{display:inline-block;padding:3px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4;font:700 10px Tahoma,Verdana,sans-serif;color:#123;cursor:pointer}
+.tag-chip:hover{background-color:#e6f1fb}
+.news-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.news-item{display:flex;flex-direction:column;gap:2px;padding:6px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66}
+.news-date{font:800 10px Tahoma,Verdana,sans-serif;color:#33506b;text-transform:uppercase}
+.news-text{font:700 11px Tahoma,Verdana,sans-serif;color:#123}
+.support-text{margin:0 0 8px;font:12px Tahoma,Verdana,sans-serif;color:#123}
+.support-tiers{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.support-tier{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;font:700 11px Tahoma,Verdana,sans-serif;color:#123}
+.support-tier span{font-weight:800}
+.support-tier b{font:bold 12px Tahoma,Verdana,sans-serif;color:#1f55b8}
+.site-status{display:flex;flex-direction:column;gap:4px}
+.status-row{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);border:2px solid #6f8fa8;border-radius:0;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;font:700 11px Tahoma,Verdana,sans-serif;color:#123}
+.status-on{font-weight:800;color:#2a7a3f}
+.status-val{font-weight:800;color:#1f55b8}
+.quick-search-hint{margin:6px 0 0;font:10px Tahoma,Verdana,sans-serif;color:#5a76ad}
 .creations-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
 .creations-sidebar{background:#eef8ff;border:2px solid #5ab4f0;border-radius:12px;padding:12px}
 .creations-sidebar-head{font:700 16px "Fredoka","Nunito",sans-serif;color:#123;margin:0 0 8px}
