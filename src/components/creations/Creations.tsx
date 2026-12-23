@@ -5,6 +5,22 @@ import { useCreations } from "../../hooks/useCreations.ts";
 import { fetchSporeCreations } from "../../api/spore.ts";
 import CreationsFilters from "./CreationsFilters.tsx";
 import CreationsCard from "./CreationsCard.tsx";
+import type { Creation } from "../../api/types.ts";
+
+const SORT_OPTION_MAP: Record<string, { field: keyof Creation | null; defaultDirection: "asc" | "desc" }> = {
+  newest: { field: "createdAt", defaultDirection: "desc" },
+  "most-popular": { field: "popularity", defaultDirection: "desc" },
+  "top-rated": { field: "rating", defaultDirection: "desc" },
+  "author-az": { field: "author", defaultDirection: "asc" },
+  "author-za": { field: "author", defaultDirection: "desc" },
+  oldest: { field: "createdAt", defaultDirection: "asc" },
+  "rating-low-high": { field: "rating", defaultDirection: "asc" },
+  "rating-high-low": { field: "rating", defaultDirection: "desc" },
+  "popularity-low-high": { field: "popularity", defaultDirection: "asc" },
+  "popularity-high-low": { field: "popularity", defaultDirection: "desc" },
+  random: { field: null, defaultDirection: "asc" },
+  featured: { field: "featured", defaultDirection: "desc" },
+};
 
 interface CreationsProps {
   sidebar?: boolean;
@@ -18,49 +34,65 @@ export default function Creations({ sidebar = false, compact = false, title = "N
 
   const urlQuery = searchParams.get("q") ?? "";
   const urlType = searchParams.get("type") ?? "All";
-  const urlSort = searchParams.get("sort") ?? "Newest";
+  const urlSortId = searchParams.get("sort") ?? "most-popular";
+  const urlSortDir = (searchParams.get("sortDir") as "asc" | "desc") ?? "desc";
   const urlFeatured = searchParams.get("featured") === "true";
   const urlScreenshots = searchParams.get("screenshots") === "true";
   const urlStages = searchParams.getAll("stage");
   const urlRequires = searchParams.getAll("requires");
   const urlTags = searchParams.getAll("tag");
 
+  // Load sort preference from localStorage, fall back to URL, then default
+  const storedSort = localStorage.getItem("spore-sort-id");
+  const storedSortDir = localStorage.getItem("spore-sort-dir");
+  const initialSortId = storedSort ?? urlSortId ?? "most-popular";
+  const initialSortDir = (storedSortDir ?? urlSortDir ?? "desc") as "asc" | "desc";
+
   const [query, setQuery] = useState(urlQuery);
   const [type, setType] = useState(urlType);
-  const [sort, setSort] = useState(urlSort);
+  const [sortId, setSortId] = useState(initialSortId);
+  const [sortDirection, setSortDirection] = useState(initialSortDir);
   const [featuredOnly, setFeaturedOnly] = useState(urlFeatured);
   const [screenshotsOnly, setScreenshotsOnly] = useState(urlScreenshots);
   const [stages, setStages] = useState(urlStages);
   const [requires, setRequires] = useState(urlRequires);
   const [tags, setTags] = useState(urlTags);
   const [page, setPageState] = useState(1);
+  const [sortAnimation, setSortAnimation] = useState(false);
   const perPage = 16;
   const { creations, status, error, total, totalPages, setPage, load } = useCreations({ initial: true, page, perPage });
+
+  useEffect(() => {
+    localStorage.setItem("spore-sort-id", sortId);
+    localStorage.setItem("spore-sort-dir", sortDirection);
+  }, [sortId, sortDirection]);
 
   useEffect(() => {
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query);
     if (type !== "All") params.set("type", type);
-    if (sort !== "Newest") params.set("sort", sort);
+    if (sortId !== "most-popular") params.set("sort", sortId);
+    if (sortDirection !== "desc") params.set("sortDir", sortDirection);
     if (featuredOnly) params.set("featured", "true");
     if (screenshotsOnly) params.set("screenshots", "true");
     stages.forEach((s) => params.append("stage", s));
     requires.forEach((r) => params.append("requires", r));
     tags.forEach((t) => params.append("tag", t));
     setSearchParams(params, { replace: true });
-  }, [query, type, sort, featuredOnly, screenshotsOnly, stages, requires, tags, setSearchParams]);
+  }, [query, type, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setSearchParams]);
 
   useEffect(() => {
     setPageState(1);
     setPage(1);
-  }, [query, type, sort, featuredOnly, screenshotsOnly, stages, requires, tags, setPage]);
+  }, [query, type, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setPage]);
 
   const resetPage = useCallback(() => setPageState(1), []);
 
   const clearFilters = useCallback(() => {
     setQuery("");
     setType("All");
-    setSort("Newest");
+    setSortId("most-popular");
+    setSortDirection("desc");
     setFeaturedOnly(false);
     setScreenshotsOnly(false);
     setStages([]);
@@ -89,7 +121,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   };
 
   const visible = useMemo(() => {
-    return creations
+    let sorted = creations
       .filter((creation) => {
         const haystack = `${creation.name} ${creation.author} ${creation.tags?.join(" ") ?? ""}`.toLowerCase();
         const typeMatches = type === "All" || creation.type === type.toLowerCase();
@@ -103,13 +135,43 @@ export default function Creations({ sidebar = false, compact = false, title = "N
           (tagMatches) &&
           haystack.includes(query.trim().toLowerCase())
         );
-      })
-      .sort((a, b) => {
-        if (sort === "Most popular") return b.popularity - a.popularity;
-        if (sort === "Top rated") return b.rating - a.rating;
-        return 0;
       });
-  }, [creations, type, featuredOnly, screenshotsOnly, stages, requires, tags, query, sort]);
+
+    const sortConf = SORT_OPTION_MAP[sortId];
+    const field = sortConf?.field;
+    const dir = sortDirection === "asc" ? 1 : -1;
+
+    if (field === null || sortId === "random") {
+      sorted = sorted.sort(() => Math.random() - 0.5);
+    } else if (field === "featured") {
+      sorted = sorted.sort((a, b) => (Number(b[field]) - Number(a[field])) * dir);
+    } else if (field === "author") {
+      sorted = sorted.sort((a, b) => {
+        const av = (a[field] as string)?.toLowerCase() ?? "";
+        const bv = (b[field] as string)?.toLowerCase() ?? "";
+        return av.localeCompare(bv) * dir;
+      });
+    } else if (field === "createdAt") {
+      sorted = sorted.sort((a, b) => {
+        const av = a[field] ? new Date(a[field] as string).getTime() : 0;
+        const bv = b[field] ? new Date(b[field] as string).getTime() : 0;
+        return (bv - av) * dir;
+      });
+    } else {
+      sorted = sorted.sort((a, b) => {
+        const av = Number(a[field]) || 0;
+        const bv = Number(b[field]) || 0;
+        return (bv - av) * dir;
+      });
+    }
+
+    setSortAnimation(false);
+    return sorted;
+  }, [creations, type, featuredOnly, screenshotsOnly, stages, requires, tags, query, sortId, sortDirection]);
+
+  useEffect(() => {
+    setSortAnimation(true);
+  }, [sortId, sortDirection]);
 
   const availableTags = useMemo(() => {
     const tagSet = new Set<string>();
@@ -164,7 +226,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
       </div>
     )
   ) : (
-    <div className="grid">
+    <div className={`grid${sortAnimation ? " sort-anim" : ""}`}>
       {paginated.map((creation) => (
         <CreationsCard key={creation.id} creation={creation} />
       ))}
@@ -219,7 +281,8 @@ export default function Creations({ sidebar = false, compact = false, title = "N
           <CreationsFilters
             query={query}
             type={type}
-            sort={sort}
+            sortId={sortId}
+            sortDirection={sortDirection}
             featuredOnly={featuredOnly}
             screenshotsOnly={screenshotsOnly}
             stages={stages}
@@ -230,7 +293,13 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             hasFilters={hasFilters}
             onQueryChange={setQuery}
             onTypeChange={setType}
-            onSortChange={setSort}
+            onSortSelect={(id) => {
+              if (id === sortId) {
+                setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+              } else {
+                setSortId(id);
+              }
+            }}
             onToggleFeatured={() => setFeaturedOnly((v) => !v)}
             onToggleScreenshots={() => setScreenshotsOnly((v) => !v)}
             onToggleStage={(value) => toggle(value, stages, setStages)}
@@ -249,7 +318,8 @@ export default function Creations({ sidebar = false, compact = false, title = "N
           <CreationsFilters
             query={query}
             type={type}
-            sort={sort}
+            sortId={sortId}
+            sortDirection={sortDirection}
             featuredOnly={featuredOnly}
             screenshotsOnly={screenshotsOnly}
             stages={stages}
@@ -260,7 +330,13 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             hasFilters={hasFilters}
             onQueryChange={setQuery}
             onTypeChange={setType}
-            onSortChange={setSort}
+            onSortSelect={(id) => {
+              if (id === sortId) {
+                setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+              } else {
+                setSortId(id);
+              }
+            }}
             onToggleFeatured={() => setFeaturedOnly((v) => !v)}
             onToggleScreenshots={() => setScreenshotsOnly((v) => !v)}
             onToggleStage={(value) => toggle(value, stages, setStages)}

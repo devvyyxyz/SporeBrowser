@@ -78,3 +78,16 @@ export interface SearchParams {
   query?: string;
   author?: string;
 }
+
+export interface SortOption {
+  id: string;
+  label: string;
+  icon: string;
+  field: keyof Creation | null;
+  defaultDirection: "asc" | "desc";
+}
+
+export interface SortState {
+  id: string;
+  direction: "asc" | "desc";
+}
