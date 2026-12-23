@@ -1,0 +1,12 @@
+.site-footer{position:relative;overflow:hidden;isolation:isolate;margin-top:auto;padding:18px 20px 14px;border-radius:12px;background-color:#1b74c0;background-image:linear-gradient(#7fd0ff,#2a8ee0 49%,#1270c4 50%,#2286d8);color:#fff;text-shadow:0 1px 1px #024;border:1px solid #dff3ff;box-shadow:0 4px 0 #0b2a66,0 7px 10px rgba(0,30,80,.35)}
+.site-footer::before{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:2px;height:46%;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05));pointer-events:none}
+.footer-grid{display:grid;grid-template-columns:1.4fr repeat(2,1fr);gap:20px;position:relative}
+.footer-logo{font:bold 24px var(--font);color:#fff;text-shadow:0 0 8px #3cf,0 2px 0 #036}
+.footer-brand p{margin-top:6px;max-width:34ch;font-size:13px}
+.footer-col h3{margin:0 0 8px;font:700 15px "Fredoka","Nunito",sans-serif}
+.footer-col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.footer-col a{color:#eaf6ff;text-decoration:none;font-weight:700}
+.footer-col a:hover{text-decoration:underline}
+.footer-legal{position:relative;margin:16px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);text-align:center;font-size:12px}
+@media(max-width:700px){.footer-grid{grid-template-columns:1fr 1fr}.footer-brand{grid-column:1/-1}}
+@media(max-width:480px){.footer-grid{grid-template-columns:1fr}}

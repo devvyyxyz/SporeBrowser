@@ -1,0 +1,18 @@
+.creations-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
+.creations-sidebar{background:#eef8ff;border:2px solid #5ab4f0;border-radius:12px;padding:12px}
+.creations-sidebar-head{font:700 16px "Fredoka","Nunito",sans-serif;color:#123;margin:0 0 8px}
+.creations-sidebar h3{margin:12px 0 6px;font:700 13px "Fredoka","Nunito",sans-serif;color:#123}
+.creations-sidebar h3:first-of-type{margin-top:0}
+.creations-search input{width:100%}
+.cat{display:block;width:100%;margin:0 0 4px;padding:6px 8px;border:1px solid #9cd;border-radius:8px;background:#fff;color:#13306b;font:700 12px "Nunito",sans-serif;text-align:left;cursor:pointer}
+.cat.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
+.sort-row{display:grid;gap:4px}
+.sort-row label{font:800 10px Tahoma,Verdana,sans-serif;color:#33506b;text-transform:uppercase;letter-spacing:.4px}
+.check-row{display:flex;align-items:center;gap:6px;margin:6px 0;font:700 12px "Nunito",sans-serif;color:#13306b}
+.check-row input{width:auto;margin:0;accent-color:#1f55b8}
+.clear-filters{width:100%;margin-top:10px;padding:7px;border:1px solid #9cd;border-radius:8px;background:#fff;color:#0b58d6;font:800 12px "Nunito",sans-serif;cursor:pointer}
+.clear-filters:disabled{opacity:.5;cursor:default}
+.creations-content{min-width:0}
+.creations-tool{display:flex;flex-direction:column;align-items:center;margin:0 0 8px;min-width:0;text-align:center;gap:4px}
+.creations-tool h2{margin:0;font:700 18px "Fredoka","Nunito",sans-serif;color:#123}
+.creations-compact{margin-top:8px}

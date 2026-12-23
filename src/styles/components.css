@@ -1,0 +1,76 @@
+.btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:8px;padding:10px 28px;border-radius:999px;cursor:pointer;font:700 17px "Fredoka","Nunito",sans-serif;text-decoration:none;color:#3a2a00;background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);border:2px solid #fffbd0;box-shadow:0 0 0 1px #f2b705,0 0 14px 3px rgba(255,214,70,.75),0 4px 0 #b87a00,0 7px 10px rgba(0,30,80,.35),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -5px 7px rgba(160,90,0,.35);transition:transform .12s,box-shadow .12s}
+.btn::before{content:"";position:absolute;z-index:-1;left:7%;right:7%;top:2px;height:46%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.05))}
+.btn::after{content:"";position:absolute;z-index:1;top:0;left:-60%;width:35%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #f2b705,0 0 22px 6px rgba(255,214,70,.9),0 6px 0 #b87a00,0 10px 14px rgba(0,30,80,.35),inset 0 2px 1px #fff,inset 0 -5px 7px rgba(160,90,0,.35)}
+.btn:hover::after{left:130%}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 1px #f2b705,0 0 10px 2px rgba(255,214,70,.7),0 1px 0 #b87a00,inset 0 2px 5px rgba(160,90,0,.4)}
+.btn.blue{color:#fff;background:linear-gradient(#4a94f0,#1f55b8 55%,#14409a);border-color:#d6ebff;box-shadow:0 0 0 1px #3b86e8,0 0 14px 3px rgba(110,185,255,.8),0 4px 0 #0b2a66,0 7px 10px rgba(0,30,80,.35),inset 0 2px 1px rgba(255,255,255,.8),inset 0 -5px 7px rgba(0,20,90,.4)}
+.btn.blue:hover{box-shadow:0 0 0 1px #3b86e8,0 0 22px 6px rgba(110,185,255,.95),0 6px 0 #0b2a66,0 10px 14px rgba(0,30,80,.35),inset 0 2px 1px #fff,inset 0 -5px 7px rgba(0,20,90,.4)}
+.btn.blue::before{background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.03))}
+.btn.sm{padding:6px 14px;font-size:16px}
+@media (prefers-reduced-motion:reduce){.btn,.btn::after{transition:none}}
+
+.hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px;color:#fff;border:2px solid #6cf;border-radius:14px;background:linear-gradient(135deg,#0d5aa7,#06214d);box-shadow:inset 0 0 40px #3cf6;margin-bottom:14px}
+.hero .btn{margin-top:24px}
+h1{font:bold 28px/1.2 var(--font);margin:0;max-width:420px}
+.planet{width:200px;height:200px;flex:none;border-radius:12px;object-fit:cover;animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+@media (prefers-reduced-motion:reduce){.planet{animation:none}}
+
+.modal-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,20,40,.65)}
+.modal{width:100%;max-width:520px;padding:18px;background:#eef8ff;border:2px solid #5ab4f0;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal h3{margin:0 0 8px;font:700 22px "Fredoka","Nunito",sans-serif;color:#123}
+.modal-text{margin:0 0 10px;font-size:14px;line-height:1.45;color:#123}
+.modal-text a{color:#0b58d6}
+.modal-text code{font-size:12px}
+.modal-warnings{margin:0 0 4px;padding-left:20px;font-size:13px;line-height:1.45;color:#4a3a00}
+.modal-warnings li{margin:4px 0}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+
+.card{background:#fff;border:1px solid #9cd;border-radius:8px;padding:5px;text-align:center}
+.card b,.card small{display:block}
+.thumb{aspect-ratio:1;width:100%;height:auto;object-fit:cover;border-radius:5px;display:block}
+
+.empty{margin:12px 0;padding:18px;text-align:center;font-weight:700;color:#456;background:#eef8ff;border:2px dashed #5ab4f0;border-radius:12px}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px;text-align:left;border-bottom:1px solid #bde}
+tbody tr:nth-child(odd){background:#fff}
+
+input:not([type='checkbox']):not([type=radio]),select,textarea{display:block;width:100%;padding:9px 12px;font:600 15px "Nunito",sans-serif;color:#13306b;background:#fff;border:2px solid #5ea4dc;border-radius:8px}
+textarea{resize:vertical;min-height:100px}
+label{display:block;margin-bottom:12px;font-weight:700}
+label input{margin-top:4px}
+input[type="checkbox"],input[type="radio"]{appearance:none;width:12px;height:12px;border:2px solid #334e63;background:#fff;vertical-align:middle;cursor:pointer;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4}
+input[type="checkbox"]:checked{background:#1f55b8;border-color:#1f55b8;box-shadow:inset 1px 1px 0 #0b2a66,inset -1px -1px 0 #0b2a66;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpolyline points='2 6 5 9 9 3' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:70%}
+input[type="radio"]:checked{background:#1f55b8;border-color:#1f55b8;box-shadow:inset 1px 1px 0 #0b2a66,inset -1px -1px 0 #0b2a66;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%23fff'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:55%}
+
+.auth-tabs{display:flex;gap:6px;margin-bottom:12px}
+.auth-tab{flex:1;padding:8px 12px;border:1px solid #dff3ff;border-radius:999px;background:linear-gradient(#4a94f0,#1f55b8);color:#fff;font:700 14px "Fredoka","Nunito",sans-serif;cursor:pointer}
+.auth-tab.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
+.auth form label{margin-bottom:10px}
+.auth form .btn{width:100%;justify-content:center;margin-top:4px}
+.auth-note{min-height:1.4em;margin:10px 0 0;font-size:12px;color:#a33}
+.auth-alt{margin:10px 0 0;font-size:12px}
+.auth-alt a{color:#0b58d6;font-weight:800}
+.auth-legal{margin:10px 0 0;font-size:11px;color:#456}
+.auth-legal a{color:#0b58d6;font-weight:700}
+
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:8px}
+.pricing-card{border:2px solid #6f8fa8;border-radius:12px;background-color:#fff;background-image:linear-gradient(#fff,#e6eef7);padding:14px 12px;text-align:center;box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #a9b8c4,1px 1px 0 #0b2a66;position:relative}
+.pricing-card h3{margin:0 0 4px;font:700 20px "Fredoka","Nunito",sans-serif;color:#123}
+.pricing-card small{display:block;font:800 11px Tahoma,Verdana,sans-serif;color:#33506b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.pricing-price{display:block;font:bold 34px/1 Tahoma,Verdana,sans-serif;color:#123;margin-bottom:10px}
+.pricing-features{list-style:none;margin:0;padding:0;text-align:left;font:13px Tahoma,Verdana,sans-serif;color:#123}
+.pricing-features li{position:relative;padding:0 0 6px 22px;margin-bottom:4px}
+.pricing-card .btn{margin-top:10px}
+
+.latest-panel{border:none;background:transparent;box-shadow:none;padding:0;margin-bottom:12px}
+.latest-panel .body{padding:0}
+.latest-title{margin:0 0 8px;font:800 20px/1.2 "Fredoka","Nunito",sans-serif;color:#fff;text-align:center;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.latest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.latest-grid .card{height:100%;display:flex;flex-direction:column}
+.latest-grid .thumb{height:150px;object-fit:cover;border-radius:8px;width:100%;display:block}

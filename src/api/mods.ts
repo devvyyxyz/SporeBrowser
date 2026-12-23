@@ -2,7 +2,7 @@ import type { ModsPageResult, Mod, ApiError } from "./types.ts";
 
 const CACHE_KEY = "spore-mod-browser:v1";
 const CACHE_TTL = 10 * 60 * 1000;
-const CONCURRENCY = 6;
+const CONCURRENCY = 10;
 const RESULTS_PER_PAGE = 100;
 const MAX_PAGES = 10;
 const RELEASES_PER_PAGE = 100;
@@ -34,11 +34,14 @@ function apiUrl(path: string): string {
 }
 
 function githubHeaders(): HeadersInit {
-  return {
+  const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "SporeModBrowser",
   };
+  const token = import.meta.env.VITE_GITHUB_TOKEN;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
 }
 
 function toFetchError(response: Response): Error {
@@ -60,7 +63,7 @@ async function ghJson(path: string, signal?: AbortSignal): Promise<unknown> {
 }
 
 async function fetchRawText(url: string, signal?: AbortSignal): Promise<string | null> {
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, { headers: githubHeaders(), signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new ModsFetchError(`Could not read ModInfo.xml (${response.status}).`);
   return response.text();
@@ -236,26 +239,30 @@ export async function fetchMods({ signal, onProgress }: { signal?: AbortSignal; 
   scanned: number;
   errors: number;
 }> {
-  const loadPage = async (page: number): Promise<{ items: Array<{ owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }> }> => {
+const TOPICS = ["spore-mod", "sporemod", "spore", "spore-api", "spore-mod-list", "spore-mod-catalog"];
+
+  const loadPage = async (topic: string, page: number): Promise<{ items: Array<{ owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }> }> => {
     const query = new URLSearchParams({
-      q: "topic:spore-mod",
+      q: `topic:${topic}`,
       per_page: String(RESULTS_PER_PAGE),
       page: String(page),
     });
     return ghJson(`/search/repositories?${query}`, signal) as { items: Array<{ owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }> };
   };
 
-  const repos: Array<{ owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }> = [];
-  let page = 1;
-  let data = await loadPage(page);
-
-  while (page <= MAX_PAGES) {
-    const items = data?.items ?? [];
-    repos.push(...items);
-    if (items.length < RESULTS_PER_PAGE || page >= MAX_PAGES) break;
-    page += 1;
-    data = await loadPage(page);
+  const repoMap = new Map<string, { owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }>();
+  for (const topic of TOPICS) {
+    let page = 1;
+    let data = await loadPage(topic, page);
+    while (page <= MAX_PAGES) {
+      const items = data?.items ?? [];
+      for (const item of items) repoMap.set(`${item.owner.login}/${item.name}`, item);
+      if (items.length < RESULTS_PER_PAGE || page >= MAX_PAGES) break;
+      page += 1;
+      data = await loadPage(topic, page);
+    }
   }
+  const repos = [...repoMap.values()];
 
   const mods = new Map<string, Mod>();
   let next = 0;

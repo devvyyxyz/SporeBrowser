@@ -1,7 +1,7 @@
-const SEARCH_QUERY = "topic:spore-mod";
+const SEARCH_QUERY = "topic:spore-mod OR topic:sporemod OR topic:spore OR topic:spore-api OR topic:spore-mod-list OR topic:spore-mod-catalog";
 const CACHE_KEY = "spore-mod-browser:v1";
 const CACHE_TTL = 10 * 60 * 1000;
-const CONCURRENCY = 6;
+const CONCURRENCY = 10;
 const RESULTS_PER_PAGE = 100;
 const MAX_PAGES = 10;
 const RELEASES_PER_PAGE = 100;
@@ -31,11 +31,14 @@ function apiUrl(path) {
 }
 
 function githubHeaders() {
-  return {
+  const headers = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "SporeModBrowser",
   };
+  const token = import.meta.env.VITE_GITHUB_TOKEN;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  return headers;
 }
 
 function toFetchError(response) {
@@ -57,7 +60,7 @@ async function ghJson(path, signal) {
 }
 
 async function fetchRawText(url, signal) {
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, { headers: githubHeaders(), signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new ModsFetchError(`Could not read ModInfo.xml (${response.status}).`);
   return response.text();
@@ -196,26 +199,30 @@ async function buildMod(repo, signal) {
 }
 
 export async function fetchMods({ signal, onProgress } = {}) {
-  const loadPage = async (page) => {
+  const TOPICS = ["spore-mod", "sporemod", "spore", "spore-api", "spore-mod-list", "spore-mod-catalog"];
+
+  const loadPage = async (topic, page) => {
     const query = new URLSearchParams({
-      q: SEARCH_QUERY,
+      q: `topic:${topic}`,
       per_page: String(RESULTS_PER_PAGE),
       page: String(page),
     });
     return ghJson(`/search/repositories?${query}`, signal);
   };
 
-  const repos = [];
-  let page = 1;
-  let data = await loadPage(page);
-
-  while (page <= MAX_PAGES) {
-    const items = data?.items ?? [];
-    repos.push(...items);
-    if (items.length < RESULTS_PER_PAGE || page >= MAX_PAGES) break;
-    page += 1;
-    data = await loadPage(page);
+  const repoMap = new Map();
+  for (const topic of TOPICS) {
+    let page = 1;
+    let data = await loadPage(topic, page);
+    while (page <= MAX_PAGES) {
+      const items = data?.items ?? [];
+      for (const item of items) repoMap.set(`${item.owner.login}/${item.name}`, item);
+      if (items.length < RESULTS_PER_PAGE || page >= MAX_PAGES) break;
+      page += 1;
+      data = await loadPage(topic, page);
+    }
   }
+  const repos = [...repoMap.values()];
 
   const mods = new Map();
   let next = 0;

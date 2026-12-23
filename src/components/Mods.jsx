@@ -15,7 +15,10 @@ import { loadMods, readModsCache } from "../lib/mods.js";
 const SORTS = [
   { value: "downloads", label: "Most downloads" },
   { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
   { value: "name", label: "Name A–Z" },
+  { value: "name-desc", label: "Name Z–A" },
+  { value: "author", label: "Author A–Z" },
 ];
 
 function modWarnings(mod) {
@@ -52,8 +55,15 @@ function sortMods(items, sort) {
   if (sort === "newest") {
     sorted.sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0)
       || a.displayName.localeCompare(b.displayName));
+  } else if (sort === "oldest") {
+    sorted.sort((a, b) => (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0)
+      || a.displayName.localeCompare(b.displayName));
   } else if (sort === "name") {
     sorted.sort((a, b) => a.displayName.localeCompare(b.displayName));
+  } else if (sort === "name-desc") {
+    sorted.sort((a, b) => b.displayName.localeCompare(a.displayName));
+  } else if (sort === "author") {
+    sorted.sort((a, b) => a.author.localeCompare(b.author) || a.displayName.localeCompare(b.displayName));
   } else {
     sorted.sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)
       || a.displayName.localeCompare(b.displayName));
@@ -356,10 +366,6 @@ export default function Mods({ sidebar = false }) {
             <button type="button" className="clear-filters" onClick={clearFilters} disabled={!hasFilters}>
               Clear filters
             </button>
-            <div className="mods-sidebar-note">
-              Mods are pulled from GitHub repositories tagged <code>spore-mod</code>. Each listing reads the
-              mod&apos;s <code>ModInfo.xml</code> and latest release.
-            </div>
           </aside>
           <div className="mods-content">
             {summary}

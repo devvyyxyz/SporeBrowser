@@ -1,0 +1,11 @@
+.publish-intro{font-size:14px;line-height:1.5;margin:0 0 12px}
+.publish-intro a,.publish-sharing a{color:#0b58d6}
+.publish-grid{margin-bottom:12px}
+.publish-sample{margin:0 0 12px;padding:12px;background:#fff;border:1px solid #bde;border-radius:8px}
+.publish-sample h3{margin:0 0 8px;font:700 18px "Fredoka","Nunito",sans-serif;color:#123}
+.publish-sample pre{margin:0;padding:12px;overflow:auto;background:#123;color:#eaf6ff;border-radius:6px;font:12px/1.45 Consolas,Menlo,monospace}
+.publish-sharing{margin:0 0 4px;padding:12px;background:#fff;border:1px solid #bde;border-radius:8px}
+.publish-sharing h3{margin:0 0 6px;font:700 18px "Fredoka","Nunito",sans-serif;color:#123}
+.publish-sharing p{margin:0 0 6px;font-size:13px;line-height:1.45;color:#123}
+.publish-links{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;font-size:13px}
+.publish-links code{font-size:12px}
