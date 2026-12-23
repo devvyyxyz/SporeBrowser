@@ -30,7 +30,7 @@ export interface Creation {
   id: string;
   name: string;
   author: string;
-  type: "creature" | "building" | "vehicle";
+  type: "creature" | "building" | "vehicle" | "adventure";
   stage: "cell" | "creature" | "tribe" | "civilization" | "space";
   popularity: number;
   rating: number;

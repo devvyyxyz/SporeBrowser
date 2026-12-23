@@ -28,7 +28,7 @@ function sporeApiUrl(path: string): string {
   return `${API_BASE}${PATH_PREFIX}${path}`;
 }
 
-function sporeTypeToCreationType(type: string): "creature" | "building" | "vehicle" {
+function sporeTypeToCreationType(type: string): "creature" | "building" | "vehicle" | "adventure" {
   switch (type.toUpperCase()) {
     case "CREATURE":
       return "creature";
@@ -37,6 +37,8 @@ function sporeTypeToCreationType(type: string): "creature" | "building" | "vehic
     case "VEHICLE":
     case "UFO":
       return "vehicle";
+    case "ADVENTURE":
+      return "adventure";
     default:
       return "creature";
   }

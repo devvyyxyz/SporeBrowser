@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import creatureSprite from "../../assets/Sprites/cropped/creature.png";
+import buildingSprite from "../../assets/Sprites/cropped/building.png";
+import landVehicleSprite from "../../assets/Sprites/cropped/land-vehicle.png";
+import adventureSprite from "../../assets/Sprites/cropped/adventure.png";
 import {
   Clock,
   Star,
@@ -12,7 +15,7 @@ import {
   Type,
 } from "lucide-react";
 
-export const TYPES = ["All", "Creatures", "Buildings", "Vehicles"];
+export const TYPES = ["Creatures", "Buildings", "Vehicles", "Adventures"];
 export const STAGES = ["Cell", "Creature", "Tribe", "Civilization", "Space"];
 export const PACKS = ["Creepy & Cute Parts Pack", "Bot Parts Pack", "Galactic Adventures"];
 
@@ -51,7 +54,7 @@ export const SORT_OPTIONS: Array<{
 
 interface CreationsFiltersProps {
   query: string;
-  type: string;
+  types: string[];
   sortId: string;
   sortDirection: "asc" | "desc";
   featuredOnly: boolean;
@@ -63,7 +66,7 @@ interface CreationsFiltersProps {
   sidebar: boolean;
   hasFilters: boolean;
   onQueryChange: (value: string) => void;
-  onTypeChange: (value: string) => void;
+  onToggleType: (value: string) => void;
   onSortSelect: (id: string) => void;
   onToggleFeatured: () => void;
   onToggleScreenshots: () => void;
@@ -78,9 +81,16 @@ const IconComponent = (name: string) => {
   return Comp ? <Comp size={14} strokeWidth={1.5} /> : null;
 };
 
+function CategoryIcon({ entry }: { entry: string }) {
+  if (entry === "Creatures") return <img src={creatureSprite} alt="" />;
+  if (entry === "Buildings") return <img src={buildingSprite} alt="" />;
+  if (entry === "Adventures") return <img src={adventureSprite} alt="" />;
+  return <img src={landVehicleSprite} alt="" />;
+}
+
 export default function CreationsFilters({
   query,
-  type,
+  types,
   sortId,
   sortDirection,
   featuredOnly,
@@ -92,7 +102,7 @@ export default function CreationsFilters({
   sidebar,
   hasFilters,
   onQueryChange,
-  onTypeChange,
+  onToggleType,
   onSortSelect,
   onToggleFeatured,
   onToggleScreenshots,
@@ -123,7 +133,6 @@ export default function CreationsFilters({
       <div className="filters-toolbar">
         <div className="filters-left">
           <div className="filters-search">
-            <Search size={16} strokeWidth={1.5} />
             <input
               type="search"
               placeholder="Search creations"
@@ -133,17 +142,20 @@ export default function CreationsFilters({
             />
           </div>
           <div className="filters-type">
-            {TYPES.map((entry) => (
-              <button
-                key={entry}
-                type="button"
-                className={`btn sm ${entry === type ? "" : "blue"}`}
-                aria-pressed={entry === type}
-                onClick={() => onTypeChange(entry)}
-              >
-                {entry}
-              </button>
-            ))}
+            {TYPES.map((entry) => {
+              const selected = types.includes(entry);
+              return (
+                <button
+                  key={entry}
+                  type="button"
+                  className={`btn sm ${selected ? "" : "blue"}`}
+                  aria-pressed={selected}
+                  onClick={() => onToggleType(entry)}
+                >
+                  {entry}
+                </button>
+              );
+            })}
           </div>
           <div className="filters-inline">
             <label className="check-row inline">
@@ -227,9 +239,7 @@ export default function CreationsFilters({
 
   return (
     <aside className="creations-sidebar">
-      <div className="creations-sidebar-head">Search &amp; sort</div>
       <div className="creations-search">
-        <Search size={16} strokeWidth={1.5} />
         <input
           type="search"
           placeholder="Search creations"
@@ -239,18 +249,25 @@ export default function CreationsFilters({
         />
       </div>
 
-      <h3>Categories</h3>
-      {TYPES.map((entry) => (
-        <button
-          key={entry}
-          type="button"
-          className={`cat${type === entry ? " on" : ""}`}
-          aria-pressed={type === entry}
-          onClick={() => onTypeChange(entry)}
-        >
-          {entry}
-        </button>
-      ))}
+      <h3 className="categories-title">Categories</h3>
+      <div className="cat-grid" role="group" aria-label="Categories">
+        {TYPES.map((entry) => {
+          const selected = types.includes(entry);
+          return (
+            <button
+              key={entry}
+              type="button"
+              className={`cat-icon ${selected ? "on" : ""}`}
+              aria-pressed={selected}
+              aria-label={entry}
+              title={entry}
+              onClick={() => onToggleType(entry)}
+            >
+              <CategoryIcon entry={entry} />
+            </button>
+          );
+        })}
+      </div>
 
       <div className="sort-row">
         <label>Sort by</label>

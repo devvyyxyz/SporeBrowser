@@ -3,9 +3,11 @@ import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Panel from "../Panel.jsx";
 import { useCreations } from "../../hooks/useCreations.ts";
 import { fetchSporeCreations } from "../../api/spore.ts";
-import CreationsFilters from "./CreationsFilters.tsx";
+import CreationsFilters, { TYPES } from "./CreationsFilters.tsx";
 import CreationsCard from "./CreationsCard.tsx";
 import type { Creation } from "../../api/types.ts";
+
+const typeKey = (entry: string) => entry.toLowerCase().replace(/s$/, "");
 
 const SORT_OPTION_MAP: Record<string, { field: keyof Creation | null; defaultDirection: "asc" | "desc" }> = {
   newest: { field: "createdAt", defaultDirection: "desc" },
@@ -33,7 +35,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   const navigate = useNavigate();
 
   const urlQuery = searchParams.get("q") ?? "";
-  const urlType = searchParams.get("type") ?? "All";
+  const urlTypes = searchParams.getAll("type").filter((entry) => entry !== "All");
   const urlSortId = searchParams.get("sort") ?? "most-popular";
   const urlSortDir = (searchParams.get("sortDir") as "asc" | "desc") ?? "desc";
   const urlFeatured = searchParams.get("featured") === "true";
@@ -49,7 +51,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   const initialSortDir = (storedSortDir ?? urlSortDir ?? "desc") as "asc" | "desc";
 
   const [query, setQuery] = useState(urlQuery);
-  const [type, setType] = useState(urlType);
+  const [types, setTypes] = useState<string[]>(urlTypes);
   const [sortId, setSortId] = useState(initialSortId);
   const [sortDirection, setSortDirection] = useState(initialSortDir);
   const [featuredOnly, setFeaturedOnly] = useState(urlFeatured);
@@ -70,7 +72,9 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   useEffect(() => {
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query);
-    if (type !== "All") params.set("type", type);
+    if (types.length > 0 && types.length < TYPES.length) {
+      types.forEach((entry) => params.append("type", entry));
+    }
     if (sortId !== "most-popular") params.set("sort", sortId);
     if (sortDirection !== "desc") params.set("sortDir", sortDirection);
     if (featuredOnly) params.set("featured", "true");
@@ -79,18 +83,18 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     requires.forEach((r) => params.append("requires", r));
     tags.forEach((t) => params.append("tag", t));
     setSearchParams(params, { replace: true });
-  }, [query, type, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setSearchParams]);
+  }, [query, types, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setSearchParams]);
 
   useEffect(() => {
     setPageState(1);
     setPage(1);
-  }, [query, type, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setPage]);
+  }, [query, types, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setPage]);
 
   const resetPage = useCallback(() => setPageState(1), []);
 
   const clearFilters = useCallback(() => {
     setQuery("");
-    setType("All");
+    setTypes([]);
     setSortId("most-popular");
     setSortDirection("desc");
     setFeaturedOnly(false);
@@ -120,11 +124,20 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     setList(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   };
 
+  const allTypes = TYPES;
+
+  const toggleType = (value: string) => {
+    setTypes((prev) =>
+      prev.includes(value) ? prev.filter((entry) => entry !== value) : [...prev, value],
+    );
+  };
+
   const visible = useMemo(() => {
     let sorted = creations
       .filter((creation) => {
         const haystack = `${creation.name} ${creation.author} ${creation.tags?.join(" ") ?? ""}`.toLowerCase();
-        const typeMatches = type === "All" || creation.type === type.toLowerCase();
+        const typeMatches =
+          types.length === 0 || types.some((entry) => creation.type === typeKey(entry));
         const tagMatches = tags.length === 0 || tags.some((t) => creation.tags.includes(t));
         return (
           typeMatches &&
@@ -167,7 +180,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
 
     setSortAnimation(false);
     return sorted;
-  }, [creations, type, featuredOnly, screenshotsOnly, stages, requires, tags, query, sortId, sortDirection]);
+  }, [creations, types, featuredOnly, screenshotsOnly, stages, requires, tags, query, sortId, sortDirection]);
 
   useEffect(() => {
     setSortAnimation(true);
@@ -182,7 +195,9 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   const paginated = visible.slice((page - 1) * perPage, page * perPage);
 
   const hasFilters = Boolean(
-    query.trim() || type !== "All" || featuredOnly || screenshotsOnly || stages.length || requires.length || tags.length,
+    query.trim() ||
+      (types.length > 0 && types.length < allTypes.length) ||
+      featuredOnly || screenshotsOnly || stages.length || requires.length || tags.length,
   );
 
   const goToPage = useCallback((nextPage: number) => {
@@ -274,7 +289,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
         <div className="creations-layout">
           <CreationsFilters
             query={query}
-            type={type}
+            types={types}
             sortId={sortId}
             sortDirection={sortDirection}
             featuredOnly={featuredOnly}
@@ -286,7 +301,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             sidebar
             hasFilters={hasFilters}
             onQueryChange={setQuery}
-            onTypeChange={setType}
+            onToggleType={toggleType}
             onSortSelect={(id) => {
               if (id === sortId) {
                 setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
@@ -311,7 +326,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
         <>
           <CreationsFilters
             query={query}
-            type={type}
+            types={types}
             sortId={sortId}
             sortDirection={sortDirection}
             featuredOnly={featuredOnly}
@@ -323,7 +338,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             sidebar={false}
             hasFilters={hasFilters}
             onQueryChange={setQuery}
-            onTypeChange={setType}
+            onToggleType={toggleType}
             onSortSelect={(id) => {
               if (id === sortId) {
                 setSortDirection((d) => (d === "asc" ? "desc" : "asc"));

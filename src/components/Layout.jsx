@@ -1,7 +1,6 @@
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import Panel from "./Panel.jsx";
 import Footer from "./Footer.jsx";
-import Hero from "./Hero.jsx";
 import bg from "../assets/backgrounds/glyphic-bg-dark.png";
 
 import "../styles/global.css";
@@ -14,17 +13,12 @@ import "../styles/footer.css";
 import "../styles/pages.css";
 
 const TABS = [
-  { to: "/", label: "Home", end: true },
   { to: "/sporepedia", label: "Sporepedia" },
   { to: "/mods", label: "Mods" },
-  { to: "/blog", label: "Blog" },
-  { to: "/publish", label: "Publish" },
 ];
 
 export default function Layout() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const isHome = location.pathname === "/";
   const isLoginPage = location.pathname === "/login";
   const isSporepedia = location.pathname === "/sporepedia";
 
@@ -44,11 +38,8 @@ export default function Layout() {
                 {label}
               </NavLink>
             ))}
-            {!isLoginPage && <Link className="btn sm" to="/login">Log in</Link>}
           </nav>
         </header>
-
-        {isHome && <Hero onPublish={() => navigate("/publish")} />}
 
         <div className={`cols${isSporepedia ? " cols--no-sidebar" : ""}`}>
           <main>
@@ -127,7 +118,6 @@ export default function Layout() {
             </Panel>
             <Panel title="Quick links">
               <div className="quick-links">
-                <a href="/publish" className="quick-link">Publish a creation</a>
                 <a href="/mods" className="quick-link">Browse mods</a>
                 <a href="/pricing" className="quick-link">Pricing</a>
                 <a href="/help" className="quick-link">Help</a>

@@ -69,7 +69,7 @@ export default function Sporepedia() {
         />
       )}
 
-      <Creations sidebar title="Newest in the Sporepedia" />
+      <Creations sidebar title="Sporepedia browser" />
     </>
   );
 }

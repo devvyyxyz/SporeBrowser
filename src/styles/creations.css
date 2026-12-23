@@ -1,11 +1,15 @@
 .creations-layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:start}
 .creations-sidebar{background:#eef8ff;border:2px solid #5ab4f0;border-radius:12px;padding:12px}
-.creations-sidebar-head{font:700 16px "Fredoka","Nunito",sans-serif;color:#123;margin:0 0 8px}
 .creations-sidebar h3{margin:12px 0 6px;font:700 13px "Fredoka","Nunito",sans-serif;color:#123}
+.categories-title{text-align:center}
 .creations-sidebar h3:first-of-type{margin-top:0}
 .creations-search input{width:100%}
-.cat{display:block;width:100%;margin:0 0 4px;padding:6px 8px;border:1px solid #9cd;border-radius:8px;background:#fff;color:#13306b;font:700 12px "Nunito",sans-serif;text-align:left;cursor:pointer}
-.cat.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 4px}
+.cat-grid button{display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;transition:filter .12s}
+.cat-grid button:hover{filter:brightness(.95)}
+.cat-grid button:focus-visible{outline:3px solid #ffd04a;outline-offset:2px}
+.cat-grid img,.cat-grid svg{width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated;filter:grayscale(1) opacity(.55);transition:filter .12s}
+.cat-grid button.on img,.cat-grid button.on svg{filter:none;opacity:1}
 .sort-row{display:grid;gap:4px}
 .sort-row label{font:800 10px Tahoma,Verdana,sans-serif;color:#33506b;text-transform:uppercase;letter-spacing:.4px}
 .check-row{display:flex;align-items:center;gap:6px;margin:6px 0;font:700 12px "Nunito",sans-serif;color:#13306b}
@@ -89,4 +93,4 @@
 @keyframes sortReorder{from{opacity:0.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .card-header{display:flex;align-items:center;gap:6px;margin-top:6px}
-.type-sprite{width:20px;height:20px;flex:none;object-fit:contain}
+.type-sprite{width:20px;height:20px;flex:none;object-fit:contain;image-rendering:pixelated}
