@@ -1,4 +1,5 @@
 import type { Creation, CreationsPageResult } from "./types.ts";
+import { fetchSporeCreations } from "./spore.ts";
 
 const CACHE_KEY = "spore-creations:v1";
 const CACHE_TTL = 10 * 60 * 1000;
@@ -51,14 +52,26 @@ export async function loadCreations({ force = false }: { force?: boolean } = {})
   }
 
   const fetchedAt = Date.now();
-  writeCreationsCache(MOCK_CREATIONS, fetchedAt);
 
+  const spore = await fetchSporeCreations({ viewType: "FEATURED", length: 16 });
+  if (spore.error === null && spore.creations.length > 0) {
+    writeCreationsCache(spore.creations, fetchedAt);
+    return {
+      creations: spore.creations,
+      fetchedAt,
+      cached: false,
+      total: spore.creations.length,
+      error: null,
+    };
+  }
+
+  writeCreationsCache(MOCK_CREATIONS, fetchedAt);
   return {
     creations: MOCK_CREATIONS,
     fetchedAt,
     cached: false,
     total: MOCK_CREATIONS.length,
-    error: null,
+    error: spore.error ?? null,
   };
 }
 
