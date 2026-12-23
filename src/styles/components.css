@@ -46,7 +46,8 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:6px;text-align:left;border-bottom:1px solid #bde}
 tbody tr:nth-child(odd){background:#fff}
 
-input:not([type='checkbox']):not([type=radio]),select,textarea{display:block;width:100%;padding:9px 12px;font:600 15px "Nunito",sans-serif;color:#13306b;background:#fff;border:2px solid #5ea4dc;border-radius:8px}
+input:not([type='checkbox']):not([type=radio]),select,textarea{display:block;width:100%;padding:10px 14px;font:600 15px "Nunito",sans-serif;color:#11243a;background:rgba(255,255,255,.35);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.5);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.08);transition:all .2s}
+input:not([type='checkbox']):not([type=radio]):focus,select:focus,textarea:focus{outline:none;background:rgba(255,255,255,.5);border-color:rgba(11,88,214,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 4px rgba(11,88,214,.15),0 8px 20px rgba(0,0,0,.1)}
 textarea{resize:vertical;min-height:100px}
 label{display:block;margin-bottom:12px;font-weight:700}
 label input{margin-top:4px}
