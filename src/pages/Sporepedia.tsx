@@ -61,6 +61,8 @@ export default function Sporepedia() {
             creator: c.author,
             image: c.imageUrl ?? undefined,
             href: `/sporepedia/creations/${c.id}`,
+            type: c.type,
+            stage: c.stage,
           }))}
           title="Trending"
           seeMoreHref="/creations"

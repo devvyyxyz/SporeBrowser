@@ -13,6 +13,8 @@ interface TrendingItem {
   creator: string;
   image?: string;
   href: string;
+  type?: "creature" | "building" | "vehicle";
+  stage?: "cell" | "creature" | "tribe" | "civilization" | "space";
 }
 
 interface CreationCardsProps {
@@ -78,7 +80,11 @@ export default function CreationCards({ items = DEFAULT_SAMPLE, title = "Most po
               <span className="cc-by">by {c.creator}</span>
               <span className="cc-stage">
                 {c.image ? <img src={c.image} alt={c.name} /> : <span className="cc-empty" aria-hidden="true">?</span>}
-                <span className="cc-badge" aria-hidden="true">✿</span>
+                <img
+                  className="cc-type-icon"
+                  src={getTypeSprite(c.type ?? "creature", c.stage ?? "creature")}
+                  alt={c.type ? `${c.type} icon` : "creation icon"}
+                />
               </span>
             </a>
           </li>
@@ -106,6 +112,7 @@ const css = `
 .cc-stage{position:relative;display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(ellipse 60% 12% at 50% 86%,rgba(20,70,120,.3),transparent),radial-gradient(circle at 50% 40%,#fff 40%,#d6ecfc)}
 .cc-stage img{width:88%;height:88%;object-fit:contain}
 .cc-empty{font-size:48px;font-weight:bold;color:#a9cdea}
-.cc-badge{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#1d5da8;background:rgba(255,255,255,.7);border:none}
+.cc-badge{position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.85);border:1px solid #9dc4e0;box-shadow:0 1px 2px #0004}
+.cc-badge img{width:18px;height:18px;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.cc-card,.cc-card::after{transition:none}.cc-card::after{display:none}}
 `;
