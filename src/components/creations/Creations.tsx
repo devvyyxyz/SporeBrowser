@@ -259,13 +259,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     </div>
   ) : null;
 
-  const tool = (
-    <div className="creations-tool">
-      <h2>Featured creations</h2>
-      <span>{status === "ready" ? `${paginated.length} of ${total} items` : "Loading..."}</span>
-      {error && <span className="error">{error}</span>}
-    </div>
-  );
+  const tool = error ? <span className="error">{error}</span> : null;
 
   return (
     <Panel title={title}>

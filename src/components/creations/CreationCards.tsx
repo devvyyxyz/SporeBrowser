@@ -108,11 +108,10 @@ const css = `
 .cc-card:hover::after{left:130%;transition:left .6s}
 .cc-name,.cc-by{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 8px}
 .cc-name{color:#fff;font-weight:bold;font-size:14px;background:rgba(12,63,131,.65);text-shadow:0 1px 2px #001d45}
-.cc-by{color:#0b5ed7;font-size:12px;font-weight:bold;background:rgba(255,255,255,.55);border-bottom:1px solid #8dbfe6}
+.cc-by{color:#0b5ed7;font-size:12px;font-weight:bold}
 .cc-stage{position:relative;display:grid;place-items:center;aspect-ratio:1;background:radial-gradient(ellipse 60% 12% at 50% 86%,rgba(20,70,120,.3),transparent),radial-gradient(circle at 50% 40%,#fff 40%,#d6ecfc)}
 .cc-stage img{width:88%;height:88%;object-fit:contain}
 .cc-empty{font-size:48px;font-weight:bold;color:#a9cdea}
-.cc-badge{position:absolute;left:6px;bottom:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.85);border:1px solid #9dc4e0;box-shadow:0 1px 2px #0004}
-.cc-badge img{width:18px;height:18px;object-fit:contain}
+.cc-stage .cc-type-icon{position:absolute;left:6px;bottom:6px;width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 1px 1px #0004)}
 @media (prefers-reduced-motion:reduce){.cc-card,.cc-card::after{transition:none}.cc-card::after{display:none}}
 `;
