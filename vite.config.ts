@@ -13,6 +13,11 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/github-api/, ""),
         headers: process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : undefined,
       },
+      "/spore-api": {
+        target: "http://www.spore.com",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/spore-api/, ""),
+      },
     },
   },
   build: {

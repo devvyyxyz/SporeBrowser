@@ -1,62 +1,226 @@
+import { useState } from "react";
+import { Search } from "lucide-react";
+import {
+  Clock,
+  Star,
+  User,
+  TrendingUp,
+  Shuffle,
+  Award,
+  ChevronDown,
+  ChevronUp,
+  Type,
+} from "lucide-react";
+
 export const TYPES = ["All", "Creatures", "Buildings", "Vehicles"];
 export const STAGES = ["Cell", "Creature", "Tribe", "Civilization", "Space"];
 export const PACKS = ["Creepy & Cute Parts Pack", "Bot Parts Pack", "Galactic Adventures"];
 
-export const SORT_OPTIONS = ["Newest", "Most popular", "Top rated"];
+const ICON_MAP: Record<string, React.ElementType> = {
+  Clock,
+  Star,
+  User,
+  TrendingUp,
+  Shuffle,
+  Award,
+  ChevronDown,
+  ChevronUp,
+  Type,
+};
+
+export const SORT_OPTIONS: Array<{
+  id: string;
+  label: string;
+  icon: string;
+  field: string | null;
+  defaultDirection: "asc" | "desc";
+}> = [
+  { id: "newest", label: "Newest", icon: "Clock", field: "createdAt", defaultDirection: "desc" },
+  { id: "most-popular", label: "Most popular", icon: "TrendingUp", field: "popularity", defaultDirection: "desc" },
+  { id: "top-rated", label: "Top rated", icon: "Star", field: "rating", defaultDirection: "desc" },
+  { id: "author-az", label: "Author A→Z", icon: "User", field: "author", defaultDirection: "asc" },
+  { id: "author-za", label: "Author Z→A", icon: "User", field: "author", defaultDirection: "desc" },
+  { id: "oldest", label: "Oldest first", icon: "Clock", field: "createdAt", defaultDirection: "asc" },
+  { id: "rating-low-high", label: "Rating: low → high", icon: "Star", field: "rating", defaultDirection: "asc" },
+  { id: "rating-high-low", label: "Rating: high → low", icon: "Star", field: "rating", defaultDirection: "desc" },
+  { id: "popularity-low-high", label: "Popularity: low → high", icon: "TrendingUp", field: "popularity", defaultDirection: "asc" },
+  { id: "popularity-high-low", label: "Popularity: high → low", icon: "TrendingUp", field: "popularity", defaultDirection: "desc" },
+  { id: "random", label: "Random", icon: "Shuffle", field: null, defaultDirection: "asc" },
+  { id: "featured", label: "Featured first", icon: "Award", field: "featured", defaultDirection: "desc" },
+];
 
 interface CreationsFiltersProps {
   query: string;
   type: string;
-  sort: string;
+  sortId: string;
+  sortDirection: "asc" | "desc";
   featuredOnly: boolean;
   screenshotsOnly: boolean;
   stages: string[];
   requires: string[];
+  tags: string[];
+  availableTags: string[];
   sidebar: boolean;
   hasFilters: boolean;
   onQueryChange: (value: string) => void;
   onTypeChange: (value: string) => void;
-  onSortChange: (value: string) => void;
+  onSortSelect: (id: string) => void;
   onToggleFeatured: () => void;
   onToggleScreenshots: () => void;
   onToggleStage: (value: string) => void;
   onToggleRequires: (value: string) => void;
+  onToggleTag: (value: string) => void;
   onClearFilters: () => void;
 }
+
+const IconComponent = (name: string) => {
+  const Comp = ICON_MAP[name];
+  return Comp ? <Comp size={14} strokeWidth={1.5} /> : null;
+};
 
 export default function CreationsFilters({
   query,
   type,
-  sort,
+  sortId,
+  sortDirection,
   featuredOnly,
   screenshotsOnly,
   stages,
   requires,
+  tags,
+  availableTags,
   sidebar,
   hasFilters,
   onQueryChange,
   onTypeChange,
-  onSortChange,
+  onSortSelect,
   onToggleFeatured,
   onToggleScreenshots,
   onToggleStage,
   onToggleRequires,
+  onToggleTag,
   onClearFilters,
 }: CreationsFiltersProps) {
+  const tagButtons = availableTags.map((entry) => (
+    <button
+      key={entry}
+      type="button"
+      className={`tag-chip ${tags.includes(entry) ? "on" : ""}`}
+      aria-pressed={tags.includes(entry)}
+      onClick={() => onToggleTag(entry)}
+    >
+      {entry}
+    </button>
+  ));
+
+  const currentOption = SORT_OPTIONS.find((o) => o.id === sortId);
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+
+  const toggleSortMenu = () => setSortMenuOpen((prev) => !prev);
+
   if (!sidebar) {
     return (
-      <div className="filters">
-        {TYPES.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            className={`btn sm ${entry === type ? "" : "blue"}`}
-            aria-pressed={entry === type}
-            onClick={() => onTypeChange(entry)}
-          >
-            {entry}
+      <div className="filters-toolbar">
+        <div className="filters-left">
+          <div className="filters-search">
+            <Search size={16} strokeWidth={1.5} />
+            <input
+              type="search"
+              placeholder="Search creations"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              aria-label="Search creations"
+            />
+          </div>
+          <div className="filters-type">
+            {TYPES.map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                className={`btn sm ${entry === type ? "" : "blue"}`}
+                aria-pressed={entry === type}
+                onClick={() => onTypeChange(entry)}
+              >
+                {entry}
+              </button>
+            ))}
+          </div>
+          <div className="filters-inline">
+            <label className="check-row inline">
+              <input type="checkbox" checked={featuredOnly} onChange={onToggleFeatured} />
+              Featured
+            </label>
+            <label className="check-row inline">
+              <input type="checkbox" checked={screenshotsOnly} onChange={onToggleScreenshots} />
+              Has screenshots
+            </label>
+            {STAGES.map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                className={`stage-chip ${stages.includes(entry) ? "on" : ""}`}
+                aria-pressed={stages.includes(entry)}
+                onClick={() => onToggleStage(entry)}
+              >
+                {entry}
+              </button>
+            ))}
+            {tagButtons.length > 0 && (
+              <div className="filters-tags">
+                <span className="tag-label">Tags</span>
+                {tagButtons}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="filters-sort">
+          <div className="sort-dropdown">
+            <button type="button" className="sort-trigger" onClick={toggleSortMenu}>
+              {currentOption ? (
+                <span className="sort-label">
+                  <IconComponent name={currentOption.icon} />
+                  {currentOption.label}
+                </span>
+              ) : (
+                sortId
+              )}
+              <span className="sort-direction">{sortDirection === "asc" ? "↑" : "↓"}</span>
+              <ChevronDown size={14} strokeWidth={1.5} />
+            </button>
+            {sortMenuOpen && (
+              <div className="sort-menu">
+                {SORT_OPTIONS.map((option) => {
+                  const isSelected = option.id === sortId;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`sort-option ${isSelected ? "active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSortSelect(option.id);
+                        setSortMenuOpen(false);
+                      }}
+                    >
+                      <IconComponent name={option.icon} />
+                      <span>{option.label}</span>
+                      {isSelected && (
+                        <span className="sort-option-direction">
+                          {sortDirection === "asc" ? "↑" : "↓"}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+        {hasFilters && (
+          <button type="button" className="clear-filters" onClick={onClearFilters}>
+            Clear filters
           </button>
-        ))}
+        )}
       </div>
     );
   }
@@ -65,6 +229,7 @@ export default function CreationsFilters({
     <aside className="creations-sidebar">
       <div className="creations-sidebar-head">Search &amp; sort</div>
       <div className="creations-search">
+        <Search size={16} strokeWidth={1.5} />
         <input
           type="search"
           placeholder="Search creations"
@@ -87,12 +252,49 @@ export default function CreationsFilters({
         </button>
       ))}
 
-      <h3>Sort by</h3>
       <div className="sort-row">
-        <label htmlFor="creation-sort">Sort</label>
-        <select id="creation-sort" value={sort} onChange={(event) => onSortChange(event.target.value)}>
-          {SORT_OPTIONS.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
-        </select>
+        <label>Sort by</label>
+        <div className="sort-dropdown">
+          <button type="button" className="sort-trigger" onClick={toggleSortMenu}>
+            {currentOption ? (
+              <span className="sort-label">
+                <IconComponent name={currentOption.icon} />
+                {currentOption.label}
+              </span>
+            ) : (
+              sortId
+            )}
+            <span className="sort-direction">{sortDirection === "asc" ? "↑" : "↓"}</span>
+            <ChevronDown size={14} strokeWidth={1.5} />
+          </button>
+          {sortMenuOpen && (
+            <div className="sort-menu">
+              {SORT_OPTIONS.map((option) => {
+                const isSelected = option.id === sortId;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={`sort-option ${isSelected ? "active" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSortSelect(option.id);
+                      setSortMenuOpen(false);
+                    }}
+                  >
+                    <IconComponent name={option.icon} />
+                    <span>{option.label}</span>
+                    {isSelected && (
+                      <span className="sort-option-direction">
+                        {sortDirection === "asc" ? "↑" : "↓"}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       <h3>Filters</h3>
@@ -120,6 +322,13 @@ export default function CreationsFilters({
           {entry}
         </label>
       ))}
+
+      {tagButtons.length > 0 && (
+        <>
+          <h3>Tags</h3>
+          <div className="tag-grid">{tagButtons}</div>
+        </>
+      )}
 
       <button type="button" className="clear-filters" onClick={onClearFilters} disabled={!hasFilters}>
         Clear filters

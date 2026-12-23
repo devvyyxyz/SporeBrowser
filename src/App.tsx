@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import Sporepedia from "./pages/Sporepedia.tsx";
+import CreationDetail from "./pages/CreationDetail.tsx";
 import Mods from "./pages/Mods.tsx";
 import Publish from "./pages/Publish.jsx";
 import Privacy from "./pages/Privacy.jsx";
@@ -19,6 +20,7 @@ function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="sporepedia" element={<Sporepedia />} />
+          <Route path="sporepedia/creations/:id" element={<CreationDetail />} />
           <Route path="mods" element={<Mods />} />
           <Route path="publish" element={<Publish />} />
           <Route path="privacy" element={<Privacy />} />

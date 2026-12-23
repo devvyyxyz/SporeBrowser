@@ -16,3 +16,77 @@
 .creations-tool{display:flex;flex-direction:column;align-items:center;margin:0 0 8px;min-width:0;text-align:center;gap:4px}
 .creations-tool h2{margin:0;font:700 18px "Fredoka","Nunito",sans-serif;color:#123}
 .creations-compact{margin-top:8px}
+
+.detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.detail-header h1{margin:0;font:700 22px "Fredoka","Nunito",sans-serif;color:#123}
+.detail-body{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.detail-thumb{width:100%;max-width:320px;height:auto;border-radius:8px;object-fit:cover;display:block}
+.detail-info{flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
+.detail-stage{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #5ea4dc;background:#e6f4ff;color:#0b58d6;font:700 11px Tahoma,Verdana,sans-serif;border-radius:999px;text-transform:capitalize}
+.detail-parent{font:800 11px Tahoma,Verdana,sans-serif;color:#33506b}
+.detail-rating{display:flex;align-items:center;gap:6px}
+.detail-rating-label{font:700 11px Tahoma,Verdana,sans-serif;color:#33506b}
+.detail-rating-value{font:bold 14px Tahoma,Verdana,sans-serif;color:#123}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px}
+.detail-tags-label{font:700 11px Tahoma,Verdana,sans-serif;color:#33506b}
+.detail-tag{padding:2px 8px;border:1px solid #9cd;background:#f0f5f9;color:#33506b;font:700 10px Tahoma,Verdana,sans-serif;border-radius:999px;text-transform:lowercase}
+.detail-description h3{margin:0 0 6px;font:700 16px "Fredoka","Nunito",sans-serif;color:#123}
+.detail-description p{margin:0;font:15px/1.5 "Nunito",sans-serif;color:#123}
+.detail-meta{margin-top:8px;padding-top:8px;border-top:1px solid #9cd;display:flex;flex-wrap:wrap;gap:12px}
+.detail-meta span{font:800 11px Tahoma,Verdana,sans-serif;color:#33506b}
+
+.skeleton{background:#fff;border:1px solid #9cd;border-radius:8px;padding:5px;text-align:center;animation:pulse 1.5s infinite}
+.skeleton-thumb{width:100%;height:120px;background:#eef8ff;border-radius:5px;margin-bottom:6px}
+.skeleton-line{height:10px;background:#eef8ff;border-radius:4px;margin:4px 0}
+.skeleton-line.short{width:60%;margin-left:auto}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.hero-search{position:relative;width:100%;max-width:none}
+.hero-search input{width:100%;padding:10px 40px 10px 14px;border-radius:10px;font:15px "Nunito",sans-serif;background:rgba(255,255,255,.35);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.5);color:#11243a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.08)}
+.hero-search input:focus{outline:none;background:rgba(255,255,255,.5);border-color:rgba(11,88,214,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 4px rgba(11,88,214,.15),0 8px 20px rgba(0,0,0,.1)}
+.hero-search .search-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#0b58d6;padding:4px}
+
+.tag-chip{display:inline-block;padding:4px 10px;border:1px solid #9cd;border-radius:999px;background:#fff;color:#13306b;font:700 11px "Nunito",sans-serif;cursor:pointer}
+.tag-chip.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
+.filters-tags{display:flex;gap:8px;align-items:center}
+.tag-label{font:700 11px Tahoma,Verdana,sans-serif;color:#33506b}
+.tag-grid{display:flex;flex-wrap:wrap;gap:6px}
+
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid #9cd;flex-wrap:wrap}
+.pagination-count{font:700 13px "Fredoka","Nunito",sans-serif;color:#123}
+.pagination-page{font:700 13px "Fredoka","Nunito",sans-serif;color:#33506b}
+
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+.filters-search{flex:1;min-width:200px}
+.filters-search input{width:100%}
+.filters-type{display:flex;gap:6px;flex-wrap:wrap}
+.filters-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.check-row.inline{display:flex;align-items:center;gap:6px;margin:0;font:700 12px "Nunito",sans-serif;color:#13306b}
+.check-row.inline input{width:auto;margin:0;accent-color:#1f55b8}
+.stage-chip{display:inline-block;padding:4px 10px;border:1px solid #9cd;border-radius:999px;background:#fff;color:#13306b;font:700 11px "Nunito",sans-serif;cursor:pointer}
+.stage-chip.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
+.filters-sort{display:flex;align-items:center;gap:6px}
+.sort-label{font:800 10px Tahoma,Verdana,sans-serif;color:#33506b;text-transform:uppercase;letter-spacing:.4px}
+
+.filters-toolbar{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:flex-start;margin-bottom:8px}
+.filters-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.filters-sort{flex-shrink:0;min-width:200px}
+
+.sort-dropdown{position:relative;display:flex;flex-direction:column;width:100%}
+.sort-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;border:1px solid #9cd;border-radius:8px;background:#fff;color:#13306b;font:700 13px "Nunito",sans-serif;cursor:pointer;gap:8px}
+.sort-trigger:hover{border-color:#5ea4dc;background:#f0f5f9}
+.sort-trigger:focus{outline:none;border-color:#0b58d6;box-shadow:0 0 0 3px rgba(11,88,214,.15)}
+.sort-label{display:flex;align-items:center;gap:6px;font:700 13px "Nunito",sans-serif;color:#13306b;text-transform:none;letter-spacing:normal}
+.sort-direction{font:700 14px Tahoma,Verdana,sans-serif;color:#0b58d6}
+.sort-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:280px;overflow-y:auto;border:1px solid #9cd;border-radius:8px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:50;display:flex;flex-direction:column}
+.sort-option{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:none;background:transparent;color:#13306b;font:700 13px "Nunito",sans-serif;cursor:pointer;text-align:left}
+.sort-option:hover{background:#eef8ff}
+.sort-option.active{background:#fff3b0;color:#4a3a00;border-right:3px solid #d9a300}
+.sort-option.active .sort-option-direction{color:#d9a300}
+.sort-option-direction{font:700 12px Tahoma,Verdana,sans-serif}
+
+.grid.sort-anim{animation:sortReorder 0.4s ease-out}
+@keyframes sortReorder{from{opacity:0.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card-header{display:flex;align-items:center;gap:6px;margin-top:6px}
+.type-sprite{width:20px;height:20px;flex:none;object-fit:contain}

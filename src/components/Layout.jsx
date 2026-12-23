@@ -26,6 +26,7 @@ export default function Layout() {
   const navigate = useNavigate();
   const isHome = location.pathname === "/";
   const isLoginPage = location.pathname === "/login";
+  const isSporepedia = location.pathname === "/sporepedia";
 
   return (
     <div className="site" style={{ backgroundImage: `url(${bg})`, backgroundRepeat: "repeat", backgroundSize: "307px 307px", backgroundPosition: "center", backgroundColor: "#0b1a2b" }}>
@@ -49,10 +50,11 @@ export default function Layout() {
 
         {isHome && <Hero onPublish={() => navigate("/publish")} />}
 
-        <div className="cols">
+        <div className={`cols${isSporepedia ? " cols--no-sidebar" : ""}`}>
           <main>
             <Outlet />
           </main>
+          {!isSporepedia && (
           <aside>
             {!isLoginPage && (
               <Panel title="Member login">
@@ -200,6 +202,7 @@ export default function Layout() {
               <p className="quick-search-hint">Search creations, mods, and members.</p>
             </Panel>
           </aside>
+          )}
         </div>
         <Footer />
       </div>
