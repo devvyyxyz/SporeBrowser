@@ -44,5 +44,6 @@
 .mods-banner{margin:0 0 8px;padding:8px 10px;background:#fff3b0;border:1px solid #d9a300;color:#4a3a00;font:700 12px "Nunito",sans-serif;border-radius:8px}
 .mods-sidebar-note{margin-top:12px;padding-top:10px;border-top:1px solid #bde;font-size:12px;line-height:1.4;color:#33506b}
 .mods-sidebar-note code{font-size:11px}
+.mods-load-more{margin:8px auto 0;display:block}
 
 @media(max-width:700px){.mod-card{grid-template-columns:1fr}.mod-card-actions{justify-content:flex-start}.mods-search-inline{width:100%}.mods-toolbar-right{width:100%}.mods-summary .btn{margin-left:0}}
