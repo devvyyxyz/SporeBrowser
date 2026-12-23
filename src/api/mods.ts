@@ -66,7 +66,7 @@ async function fetchRawText(url: string, signal?: AbortSignal): Promise<string |
   return response.text();
 }
 
-function parseModInfo(xml: string): Mod | null {
+export function parseModInfo(xml: string): Mod | null {
   const document = new DOMParser().parseFromString(xml, "application/xml");
   const root = document.documentElement;
   if (!root || root.nodeName === "parsererror" || document.querySelector("parsererror")) return null;

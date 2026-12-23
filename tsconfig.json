@@ -11,6 +11,8 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "allowSyntheticDefaultImports": true,
+    "allowJs": true,
+    "checkJs": false,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
