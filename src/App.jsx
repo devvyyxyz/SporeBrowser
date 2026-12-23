@@ -1,0 +1,36 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout.jsx";
+import Home from "./pages/Home.jsx";
+import Sporepedia from "./pages/Sporepedia.jsx";
+import Mods from "./pages/Mods.jsx";
+import Publish from "./pages/Publish.jsx";
+import Privacy from "./pages/Privacy.jsx";
+import Terms from "./pages/Terms.jsx";
+import Contact from "./pages/Contact.jsx";
+import Account from "./pages/Account.jsx";
+import Creations from "./pages/Creations.jsx";
+import Pricing from "./pages/Pricing.jsx";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="sporepedia" element={<Sporepedia />} />
+          <Route path="mods" element={<Mods />} />
+          <Route path="publish" element={<Publish />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="terms" element={<Terms />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="login" element={<Account />} />
+          <Route path="creations" element={<Creations />} />
+          <Route path="pricing" element={<Pricing />} />
+          <Route path="*" element={<Home />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
