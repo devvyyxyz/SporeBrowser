@@ -1,5 +1,3 @@
-import Panel from "./Panel.jsx";
-
 const CREATIONS = [
   { name: "Gloopasaur", by: "MossKing", type: "Creatures" },
   { name: "Sky Barge", by: "tinfoil_tom", type: "Vehicles" },

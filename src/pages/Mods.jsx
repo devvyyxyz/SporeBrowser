@@ -6,8 +6,8 @@ export default function ModsPage() {
     <>
       <PageHero
         title="Mods"
-        text="Find community mods and share your own with other players."
-        buttonLabel="Publish a mod"
+        text="Browse community mods pulled automatically from GitHub. Every listing reads the mod's ModInfo.xml and latest release."
+        buttonLabel="How to publish"
         buttonTo="/publish"
       />
       <Mods sidebar />

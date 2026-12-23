@@ -7,6 +7,7 @@ const COLUMNS = [
       ["Home", "/"],
       ["Sporepedia", "/sporepedia"],
       ["Mods", "/mods"],
+      ["Blog", "/blog"],
       ["Publish", "/publish"],
     ],
   },

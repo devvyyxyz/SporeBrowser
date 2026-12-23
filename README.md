@@ -80,6 +80,18 @@ npm run preview
 npm run lint
 ```
 
+## Mods data
+
+The `/mods` page queries GitHub for repositories tagged `spore-mod`, reads each repository's `ModInfo.xml`, and lists the latest non-prerelease `.sporemod` or `.package` release. Results are cached in `localStorage` for 10 minutes.
+
+During development, the Vite dev server proxies GitHub API requests through `/github-api` and injects a token from `GITHUB_TOKEN` when it is set:
+
+```bash
+GITHUB_TOKEN=github_pat_xxx npm run dev
+```
+
+For production, set `VITE_GITHUB_API_URL` to a proxy that injects a token. Unauthenticated GitHub API requests are limited to 60 per hour, so a proxy or token is needed for a large public listing.
+
 ## Customization
 
 - **Colors**: Edit the CSS variables in `src/index.css` (`--bg`, `--surface`, `--accent`, etc.)

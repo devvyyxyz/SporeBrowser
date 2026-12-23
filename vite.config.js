@@ -6,6 +6,14 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
+    proxy: {
+      '/github-api': {
+        target: 'https://api.github.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/github-api/, ''),
+        headers: process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : undefined,
+      },
+    },
   },
   build: {
     outDir: 'dist',

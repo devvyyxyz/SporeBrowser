@@ -10,6 +10,7 @@ import Contact from "./pages/Contact.jsx";
 import Account from "./pages/Account.jsx";
 import Creations from "./pages/Creations.jsx";
 import Pricing from "./pages/Pricing.jsx";
+import Blog from "./pages/Blog.jsx";
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Route path="login" element={<Account />} />
           <Route path="creations" element={<Creations />} />
           <Route path="pricing" element={<Pricing />} />
+          <Route path="blog" element={<Blog />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
