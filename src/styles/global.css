@@ -4,7 +4,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 
 html,body{margin:0;background-color:#0b1a2b}
-html{scrollbar-gutter:stable;overflow-y:scroll}
+html{scrollbar-gutter:stable;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#3f5c80 #0b1a2b}
+html::-webkit-scrollbar{width:8px}
+html::-webkit-scrollbar-track{background:#0b1a2b}
+html::-webkit-scrollbar-thumb{background:#3f5c80;border-radius:100vh}
+html::-webkit-scrollbar-thumb:hover{background:#5c7fa3}
 
 .site{--font:"Comfortaa","Trebuchet MS",sans-serif;min-height:100vh;font:12px/1.5 var(--font);color:#123}
 .site *{box-sizing:border-box}

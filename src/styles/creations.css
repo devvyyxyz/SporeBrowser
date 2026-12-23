@@ -3,7 +3,9 @@
 .creations-sidebar h3{margin:12px 0 6px;font:700 13px "Fredoka","Nunito",sans-serif;color:#123}
 .categories-title{text-align:center}
 .creations-sidebar h3:first-of-type{margin-top:0}
-.creations-search input{width:100%}
+.creations-search{display:flex;gap:6px;padding:7px;border-radius:50px;border:1px solid #ffffff55;background:linear-gradient(135deg,#ffffff38,#ffffff0a 45%,#ffffff1f);backdrop-filter:blur(10px) saturate(1.9) brightness(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.9) brightness(1.15);box-shadow:inset 1px 2px 1px #ffffffaa,inset -1px -2px 2px #8fd8ff77,inset 0 0 18px #ffffff22,0 12px 32px #0007}
+.creations-search input{width:100%;background:transparent;border:0;outline:0;padding:0 14px;font:inherit;color:#11243a}
+.creations-search:focus-within{border-color:#fff}
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 4px}
 .cat-grid.req-grid{grid-template-columns:repeat(5,1fr)}
 .cat-grid button{display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;cursor:pointer;transition:filter .12s}
