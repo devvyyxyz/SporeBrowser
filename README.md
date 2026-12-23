@@ -89,6 +89,20 @@ npm run preview
 npm run lint
 ```
 
+## Sporepedia data
+
+The `/sporepedia` and `/creations` pages fetch community creations from `https://www.spore.com/rest/assets/search/...`.
+
+During development, the Vite dev server proxies Spore API requests through `/spore-api` (no extra config needed).
+
+For production, set `VITE_SPORE_API_URL` to a CORS proxy that forwards to `https://www.spore.com`. The previous default (`corsproxy.io`) now returns 403, so a proxy is required:
+
+```bash
+VITE_SPORE_API_URL=https://your-cors-proxy.com/?https://www.spore.com npm run build
+```
+
+If `VITE_SPORE_API_URL` is not set in production, the app falls back to `https://www.spore.com` directly, which may be blocked by CORS in the browser.
+
 ## Mods data
 
 The `/mods` page queries GitHub for repositories tagged `spore-mod`, reads each repository's `ModInfo.xml`, and lists the latest non-prerelease `.sporemod` or `.package` release. Results are cached in `localStorage` for 10 minutes.
