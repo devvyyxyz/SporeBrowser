@@ -12,6 +12,8 @@ interface CreationsFiltersProps {
   screenshotsOnly: boolean;
   stages: string[];
   requires: string[];
+  tags: string[];
+  availableTags: string[];
   sidebar: boolean;
   hasFilters: boolean;
   onQueryChange: (value: string) => void;
@@ -21,6 +23,7 @@ interface CreationsFiltersProps {
   onToggleScreenshots: () => void;
   onToggleStage: (value: string) => void;
   onToggleRequires: (value: string) => void;
+  onToggleTag: (value: string) => void;
   onClearFilters: () => void;
 }
 
@@ -32,6 +35,8 @@ export default function CreationsFilters({
   screenshotsOnly,
   stages,
   requires,
+  tags,
+  availableTags,
   sidebar,
   hasFilters,
   onQueryChange,
@@ -41,22 +46,84 @@ export default function CreationsFilters({
   onToggleScreenshots,
   onToggleStage,
   onToggleRequires,
+  onToggleTag,
   onClearFilters,
 }: CreationsFiltersProps) {
+  const tagButtons = availableTags.map((entry) => (
+    <button
+      key={entry}
+      type="button"
+      className={`tag-chip ${tags.includes(entry) ? "on" : ""}`}
+      aria-pressed={tags.includes(entry)}
+      onClick={() => onToggleTag(entry)}
+    >
+      {entry}
+    </button>
+  ));
+
   if (!sidebar) {
     return (
       <div className="filters">
-        {TYPES.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            className={`btn sm ${entry === type ? "" : "blue"}`}
-            aria-pressed={entry === type}
-            onClick={() => onTypeChange(entry)}
-          >
-            {entry}
+        <div className="filters-search">
+          <input
+            type="search"
+            placeholder="Search creations"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            aria-label="Search creations"
+          />
+        </div>
+        <div className="filters-type">
+          {TYPES.map((entry) => (
+            <button
+              key={entry}
+              type="button"
+              className={`btn sm ${entry === type ? "" : "blue"}`}
+              aria-pressed={entry === type}
+              onClick={() => onTypeChange(entry)}
+            >
+              {entry}
+            </button>
+          ))}
+        </div>
+        <div className="filters-inline">
+          <label className="check-row inline">
+            <input type="checkbox" checked={featuredOnly} onChange={onToggleFeatured} />
+            Featured
+          </label>
+          <label className="check-row inline">
+            <input type="checkbox" checked={screenshotsOnly} onChange={onToggleScreenshots} />
+            Has screenshots
+          </label>
+          {STAGES.map((entry) => (
+            <button
+              key={entry}
+              type="button"
+              className={`stage-chip ${stages.includes(entry) ? "on" : ""}`}
+              aria-pressed={stages.includes(entry)}
+              onClick={() => onToggleStage(entry)}
+            >
+              {entry}
+            </button>
+          ))}
+          {tagButtons.length > 0 && (
+            <div className="filters-tags">
+              <span className="tag-label">Tags</span>
+              {tagButtons}
+            </div>
+          )}
+        </div>
+        <div className="filters-sort">
+          <label htmlFor="creation-sort" className="sort-label">Sort</label>
+          <select id="creation-sort" value={sort} onChange={(event) => onSortChange(event.target.value)}>
+            {SORT_OPTIONS.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
+          </select>
+        </div>
+        {hasFilters && (
+          <button type="button" className="clear-filters" onClick={onClearFilters}>
+            Clear filters
           </button>
-        ))}
+        )}
       </div>
     );
   }
@@ -120,6 +187,13 @@ export default function CreationsFilters({
           {entry}
         </label>
       ))}
+
+      {tagButtons.length > 0 && (
+        <>
+          <h3>Tags</h3>
+          <div className="tag-grid">{tagButtons}</div>
+        </>
+      )}
 
       <button type="button" className="clear-filters" onClick={onClearFilters} disabled={!hasFilters}>
         Clear filters

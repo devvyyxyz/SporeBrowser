@@ -37,10 +37,18 @@ export interface Creation {
   featured: boolean;
   screenshots: boolean;
   requires: string[];
+  tags: string[];
   description?: string | null;
   imageUrl?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+}
+
+export interface CreationDetail extends Creation {
+  largeImageUrl: string | null;
+  tags: string[];
+  parent: string | null;
+  subtype: string | null;
 }
 
 export interface CreationsPageResult {
@@ -48,6 +56,9 @@ export interface CreationsPageResult {
   fetchedAt: number;
   cached: boolean;
   total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
   error: string | null;
 }
 

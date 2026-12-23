@@ -16,6 +16,9 @@ interface SporeAsset {
   description: string | null;
   thumb: string | null;
   image: string | null;
+  tags: string | null;
+  parent: string | null;
+  subtype: string | null;
 }
 
 function sporeApiUrl(path: string): string {
@@ -73,6 +76,9 @@ function parseSporeXml(xml: string): SporeAsset[] {
       description: text("description"),
       thumb: text("thumb"),
       image: text("image"),
+      tags: text("tags"),
+      parent: text("parent"),
+      subtype: text("subtype"),
     };
   }).filter((a) => Boolean(a.id && a.name));
 }
@@ -114,6 +120,7 @@ export async function fetchSporeCreations({
       featured: view === "FEATURED",
       screenshots: Boolean(asset.thumb || asset.image),
       requires: [],
+      tags: asset.tags ? asset.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
       description: asset.description,
       imageUrl: asset.thumb ?? asset.image ?? null,
       createdAt: asset.created,
@@ -125,3 +132,45 @@ export async function fetchSporeCreations({
     return { creations: [], error: "Could not load creations from Spore API." };
   }
 }
+
+export async function fetchSporeAssetById({
+  assetId,
+  signal,
+}: {
+  assetId: string;
+  signal?: AbortSignal;
+}): Promise<{ asset: SporeAsset | null; error: string | null }> {
+  try {
+    const response = await fetch(sporeApiUrl(`/rest/asset/${assetId}`), { signal });
+    if (!response.ok) {
+      return { asset: null, error: `Spore API request failed (${response.status}).` };
+    }
+    const xml = await response.text();
+    const assets = parseSporeXml(xml);
+    return { asset: assets[0] ?? null, error: null };
+  } catch (error) {
+    if ((error as Error)?.name === "AbortError") throw error;
+    return { asset: null, error: "Could not load creation details from Spore API." };
+  }
+}
+
+function mapSporeAssetToCreation(asset: SporeAsset): Creation {
+  return {
+    id: asset.id,
+    name: asset.name,
+    author: asset.author,
+    type: sporeTypeToCreationType(asset.type),
+    stage: sporeTypeToStage(asset.type),
+    popularity: Math.round(Number(asset.rating) * 20) || 0,
+    rating: Number(asset.rating) || 0,
+    featured: false,
+    screenshots: Boolean(asset.thumb || asset.image),
+    requires: [],
+    tags: asset.tags ? asset.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
+    description: asset.description,
+    imageUrl: asset.thumb ?? asset.image ?? null,
+    createdAt: asset.created,
+  };
+}
+
+export { mapSporeAssetToCreation };
