@@ -12,6 +12,7 @@ import Account from "./pages/Account.jsx";
 import Creations from "./pages/Creations.tsx";
 import Pricing from "./pages/Pricing.jsx";
 import Blog from "./pages/Blog.jsx";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 function App() {
   return (

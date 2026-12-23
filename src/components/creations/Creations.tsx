@@ -1,13 +1,15 @@
 import { useCallback, useMemo, useState, useEffect } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Panel from "../Panel.jsx";
 import { useCreations } from "../../hooks/useCreations.ts";
-import { fetchSporeCreations } from "../../api/spore.ts";
 import CreationsFilters, { TYPES } from "./CreationsFilters.tsx";
 import CreationsCard from "./CreationsCard.tsx";
 import type { Creation } from "../../api/types.ts";
 
 const typeKey = (entry: string) => entry.toLowerCase().replace(/s$/, "");
+
+const requiredPacks = (creation: Creation) =>
+  creation.requires.length > 0 ? creation.requires : ["Base Game"];
 
 const SORT_OPTION_MAP: Record<string, { field: keyof Creation | null; defaultDirection: "asc" | "desc" }> = {
   newest: { field: "createdAt", defaultDirection: "desc" },
@@ -32,7 +34,6 @@ interface CreationsProps {
 
 export default function Creations({ sidebar = false, compact = false, title = "Newest in the Sporepedia" }: CreationsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const urlQuery = searchParams.get("q") ?? "";
   const urlTypes = searchParams.getAll("type").filter((entry) => entry !== "All");
@@ -61,8 +62,8 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   const [tags, setTags] = useState(urlTags);
   const [page, setPageState] = useState(1);
   const [sortAnimation, setSortAnimation] = useState(false);
-  const perPage = 16;
-  const { creations, status, error, total, totalPages, setPage, load } = useCreations({ initial: true, page, perPage });
+  const perPage = 25;
+  const { creations, status, error, reload } = useCreations({ initial: true });
 
   useEffect(() => {
     localStorage.setItem("spore-sort-id", sortId);
@@ -87,8 +88,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
 
   useEffect(() => {
     setPageState(1);
-    setPage(1);
-  }, [query, types, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags, setPage]);
+  }, [query, types, sortId, sortDirection, featuredOnly, screenshotsOnly, stages, requires, tags]);
 
   const resetPage = useCallback(() => setPageState(1), []);
 
@@ -144,7 +144,8 @@ export default function Creations({ sidebar = false, compact = false, title = "N
           (!featuredOnly || creation.featured) &&
           (!screenshotsOnly || creation.screenshots) &&
           (stages.length === 0 || stages.some((s) => s.toLowerCase() === creation.stage)) &&
-          (requires.length === 0 || creation.requires.some((item) => requires.includes(item))) &&
+          (requires.length === 0 ||
+            requiredPacks(creation).some((item) => requires.includes(item))) &&
           (tagMatches) &&
           haystack.includes(query.trim().toLowerCase())
         );
@@ -157,7 +158,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     if (field === null || sortId === "random") {
       sorted = sorted.sort(() => Math.random() - 0.5);
     } else if (field === "featured") {
-      sorted = sorted.sort((a, b) => (Number(b[field]) - Number(a[field])) * dir);
+      sorted = sorted.sort((a, b) => (Number(a[field]) - Number(b[field])) * dir);
     } else if (field === "author") {
       sorted = sorted.sort((a, b) => {
         const av = (a[field] as string)?.toLowerCase() ?? "";
@@ -168,13 +169,13 @@ export default function Creations({ sidebar = false, compact = false, title = "N
       sorted = sorted.sort((a, b) => {
         const av = a[field] ? new Date(a[field] as string).getTime() : 0;
         const bv = b[field] ? new Date(b[field] as string).getTime() : 0;
-        return (bv - av) * dir;
+        return (av - bv) * dir;
       });
     } else {
       sorted = sorted.sort((a, b) => {
         const av = Number(a[field]) || 0;
         const bv = Number(b[field]) || 0;
-        return (bv - av) * dir;
+        return (av - bv) * dir;
       });
     }
 
@@ -186,13 +187,12 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     setSortAnimation(true);
   }, [sortId, sortDirection]);
 
-  const availableTags = useMemo(() => {
-    const tagSet = new Set<string>();
-    creations.forEach((c) => c.tags.forEach((t) => tagSet.add(t)));
-    return Array.from(tagSet).sort();
-  }, [creations]);
-
   const paginated = visible.slice((page - 1) * perPage, page * perPage);
+  const pageCount = Math.max(1, Math.ceil(visible.length / perPage));
+
+  useEffect(() => {
+    if (page > pageCount) setPageState(1);
+  }, [page, pageCount]);
 
   const hasFilters = Boolean(
     query.trim() ||
@@ -201,16 +201,9 @@ export default function Creations({ sidebar = false, compact = false, title = "N
   );
 
   const goToPage = useCallback((nextPage: number) => {
-    setPageState(nextPage);
-    setPage(nextPage);
-  }, [setPage]);
-
-  const handleRandom = async () => {
-    const result = await fetchSporeCreations({ viewType: "RANDOM", length: 1 });
-    if (result.error === null && result.creations.length > 0) {
-      navigate(`/sporepedia/creations/${result.creations[0].id}`);
-    }
-  };
+    const clamped = Math.max(1, Math.min(nextPage, pageCount));
+    setPageState(clamped);
+  }, [pageCount]);
 
   const results = paginated.length === 0 ? (
     status === "loading" ? (
@@ -226,7 +219,7 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     ) : error ? (
       <div className="empty">
         <p>Could not load creations.</p>
-        <button className="btn" type="button" onClick={() => load(true)}>
+        <button className="btn" type="button" onClick={() => reload()}>
           Try again
         </button>
       </div>
@@ -248,29 +241,71 @@ export default function Creations({ sidebar = false, compact = false, title = "N
     </div>
   );
 
-  const pagination = totalPages > 1 ? (
+  const windowStart = Math.max(1, page - 2);
+  const windowEnd = Math.min(pageCount, windowStart + 4);
+  const visiblePages = Array.from(
+    { length: windowEnd - windowStart + 1 },
+    (_, i) => windowStart + i,
+  );
+
+  const pagination = pageCount > 1 ? (
     <div className="pagination">
-      <span className="pagination-count">{total} creations found</span>
-      <button
-        className="btn sm"
-        type="button"
-        disabled={page <= 1}
-        onClick={() => goToPage(page - 1)}
-      >
-        ← Prev
-      </button>
-      <span className="pagination-page">Page {page} of {totalPages}</span>
-      <button
-        className="btn sm"
-        type="button"
-        disabled={page >= totalPages}
-        onClick={() => goToPage(page + 1)}
-      >
-        Next →
-      </button>
-      <button className="btn sm" type="button" onClick={handleRandom}>
-        Random creation
-      </button>
+      <span className="pagination-count">{visible.length} creations found</span>
+      <div className="pagination-pages">
+        <button
+          className="btn sm"
+          type="button"
+          disabled={page <= 1}
+          onClick={() => goToPage(page - 1)}
+          aria-label="Previous page"
+        >
+          ← Prev
+        </button>
+        {windowStart > 1 && (
+          <>
+            <button
+              className="page-btn"
+              type="button"
+              onClick={() => goToPage(1)}
+            >
+              1
+            </button>
+            {windowStart > 2 && <span className="page-ellipsis">…</span>}
+          </>
+        )}
+        {visiblePages.map((n) => (
+          <button
+            key={n}
+            className={`page-btn${n === page ? " on" : ""}`}
+            type="button"
+            aria-current={n === page ? "page" : undefined}
+            onClick={() => goToPage(n)}
+          >
+            {n}
+          </button>
+        ))}
+        {windowEnd < pageCount && (
+          <>
+            {windowEnd < pageCount - 1 && <span className="page-ellipsis">…</span>}
+            <button
+              className="page-btn"
+              type="button"
+              onClick={() => goToPage(pageCount)}
+            >
+              {pageCount}
+            </button>
+          </>
+        )}
+        <button
+          className="btn sm"
+          type="button"
+          disabled={page >= pageCount}
+          onClick={() => goToPage(page + 1)}
+          aria-label="Next page"
+        >
+          Next →
+        </button>
+      </div>
     </div>
   ) : null;
 
@@ -296,8 +331,6 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             screenshotsOnly={screenshotsOnly}
             stages={stages}
             requires={requires}
-            tags={tags}
-            availableTags={availableTags}
             sidebar
             hasFilters={hasFilters}
             onQueryChange={setQuery}
@@ -313,7 +346,6 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             onToggleScreenshots={() => setScreenshotsOnly((v) => !v)}
             onToggleStage={(value) => toggle(value, stages, setStages)}
             onToggleRequires={(value) => toggle(value, requires, setRequires)}
-            onToggleTag={(value) => toggle(value, tags, setTags)}
             onClearFilters={clearFilters}
           />
           <div className="creations-content">
@@ -333,8 +365,6 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             screenshotsOnly={screenshotsOnly}
             stages={stages}
             requires={requires}
-            tags={tags}
-            availableTags={availableTags}
             sidebar={false}
             hasFilters={hasFilters}
             onQueryChange={setQuery}
@@ -350,7 +380,6 @@ export default function Creations({ sidebar = false, compact = false, title = "N
             onToggleScreenshots={() => setScreenshotsOnly((v) => !v)}
             onToggleStage={(value) => toggle(value, stages, setStages)}
             onToggleRequires={(value) => toggle(value, requires, setRequires)}
-            onToggleTag={(value) => toggle(value, tags, setTags)}
             onClearFilters={clearFilters}
           />
           {tool}

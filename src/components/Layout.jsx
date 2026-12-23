@@ -15,6 +15,7 @@ import "../styles/pages.css";
 const TABS = [
   { to: "/sporepedia", label: "Sporepedia" },
   { to: "/mods", label: "Mods" },
+  { to: "/blog", label: "Blog" },
 ];
 
 export default function Layout() {

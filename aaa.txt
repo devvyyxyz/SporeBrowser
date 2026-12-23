@@ -1,0 +1,6 @@
+- ensure each page is always filled withtleast 25 creations, when swiching to stuff like veichles cateory only 1 shows
+- add option not not just view latest creations but also oldest, highest rated, lowest rated, etc...
+- remove the blue outline from search/sort panel
+- below search/sort paneladd a new component called Adbox, this is where ads can be placed on site. make this one a tall vertical box
+- remove see more from trending section
+- make search bar input box in sporepedia hero transparent.

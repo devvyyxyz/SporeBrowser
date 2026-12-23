@@ -80,8 +80,6 @@ interface CreationsFiltersProps {
   screenshotsOnly: boolean;
   stages: string[];
   requires: string[];
-  tags: string[];
-  availableTags: string[];
   sidebar: boolean;
   hasFilters: boolean;
   onQueryChange: (value: string) => void;
@@ -91,7 +89,6 @@ interface CreationsFiltersProps {
   onToggleScreenshots: () => void;
   onToggleStage: (value: string) => void;
   onToggleRequires: (value: string) => void;
-  onToggleTag: (value: string) => void;
   onClearFilters: () => void;
 }
 
@@ -116,8 +113,6 @@ export default function CreationsFilters({
   screenshotsOnly,
   stages,
   requires,
-  tags,
-  availableTags,
   sidebar,
   hasFilters,
   onQueryChange,
@@ -127,21 +122,8 @@ export default function CreationsFilters({
   onToggleScreenshots,
   onToggleStage,
   onToggleRequires,
-  onToggleTag,
   onClearFilters,
 }: CreationsFiltersProps) {
-  const tagButtons = availableTags.map((entry) => (
-    <button
-      key={entry}
-      type="button"
-      className={`tag-chip ${tags.includes(entry) ? "on" : ""}`}
-      aria-pressed={tags.includes(entry)}
-      onClick={() => onToggleTag(entry)}
-    >
-      {entry}
-    </button>
-  ));
-
   const currentOption = SORT_OPTIONS.find((o) => o.id === sortId);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
 
@@ -196,12 +178,6 @@ export default function CreationsFilters({
                 {entry}
               </button>
             ))}
-            {tagButtons.length > 0 && (
-              <div className="filters-tags">
-                <span className="tag-label">Tags</span>
-                {tagButtons}
-              </div>
-            )}
           </div>
         </div>
         <div className="filters-sort">
@@ -370,13 +346,6 @@ export default function CreationsFilters({
           );
         })}
       </div>
-
-      {tagButtons.length > 0 && (
-        <>
-          <h3>Tags</h3>
-          <div className="tag-grid">{tagButtons}</div>
-        </>
-      )}
 
       <button type="button" className="clear-filters" onClick={onClearFilters} disabled={!hasFilters}>
         Clear filters

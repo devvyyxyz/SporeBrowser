@@ -1,11 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-const STORAGE_KEY = "spore-creations:v1";
-
-function clearStorage() {
-  localStorage.removeItem(STORAGE_KEY);
-}
-
 const mockFetchSporeCreations = vi.fn();
 const mockFetchSporeAssetById = vi.fn();
 vi.mock("../api/spore.ts", () => ({
@@ -14,87 +8,85 @@ vi.mock("../api/spore.ts", () => ({
   mapSporeAssetToCreation: (...args: unknown[]) => args[0],
 }));
 
-import { loadCreations } from "../api/creations.ts";
-import { fetchSporeCreations, fetchSporeAssetById } from "../api/spore.ts";
+import {
+  loadAllCreations,
+  resetAllCreationsCache,
+  MOCK_CREATIONS,
+} from "../api/creations.ts";
+import { fetchSporeAssetById } from "../api/spore.ts";
+
+const creation = (id: string, name: string) => ({
+  id,
+  name,
+  author: "author",
+  type: "creature" as const,
+  stage: "creature" as const,
+  popularity: 1,
+  rating: 1,
+  featured: false,
+  screenshots: true,
+  requires: [],
+  tags: [],
+  imageUrl: null,
+});
 
 beforeEach(() => {
-  clearStorage();
   vi.restoreAllMocks();
   mockFetchSporeCreations.mockReset();
   mockFetchSporeAssetById.mockReset();
+  resetAllCreationsCache();
 });
 
 afterEach(() => {
-  clearStorage();
   vi.restoreAllMocks();
 });
 
-describe("loadCreations", () => {
-  it("fetches from Spore API with pagination params and caches results", async () => {
-    mockFetchSporeCreations.mockResolvedValue({
-      creations: [
-        { id: "1", name: "Test Creation", author: "TestAuthor", type: "creature", stage: "creature", popularity: 100, rating: 4.5, featured: true, screenshots: true, requires: [], tags: [], imageUrl: "http://example.com/thumb.png" },
-      ],
-      error: null,
-    });
+describe("loadAllCreations", () => {
+  it("concatenates pages until a short page", async () => {
+    mockFetchSporeCreations
+      .mockResolvedValueOnce({
+        creations: Array.from({ length: 500 }, (_, i) => creation(String(i), `C${i}`)),
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        creations: [creation("500", "Last")],
+        error: null,
+      });
 
-    const result = await loadCreations({ viewType: "NEWEST", startIndex: 0, length: 5, page: 2 });
-    expect(mockFetchSporeCreations).toHaveBeenCalledWith({ viewType: "NEWEST", startIndex: 0, length: 5, signal: undefined });
-    expect(result.cached).toBe(false);
-    expect(result.creations.length).toBe(1);
-    expect(result.page).toBe(2);
-    expect(result.perPage).toBe(5);
-    expect(result.totalPages).toBe(1);
-    expect(result.error).toBeNull();
-
-    const raw = localStorage.getItem(STORAGE_KEY);
-    expect(raw).not.toBeNull();
-    const parsed = JSON.parse(raw!);
-    expect(Array.isArray(parsed.creations)).toBe(true);
-    expect(typeof parsed.fetchedAt).toBe("number");
-  });
-
-  it("falls back to mock data when Spore API fails", async () => {
-    mockFetchSporeCreations.mockResolvedValue({
-      creations: [],
-      error: "Spore API request failed (503).",
-    });
-
-    const result = await loadCreations();
-    expect(result.cached).toBe(false);
-    expect(result.creations.length).toBeGreaterThan(0);
-    expect(result.error).toBe("Spore API request failed (503).");
-    expect(result.total).toBe(result.creations.length);
-    expect(result.page).toBe(1);
-    expect(result.totalPages).toBe(1);
-  });
-
-  it("returns cached data within TTL", async () => {
-    mockFetchSporeCreations.mockResolvedValue({
-      creations: [{ id: "1", name: "Cached", author: "Author", type: "creature", stage: "creature", popularity: 50, rating: 4.0, featured: false, screenshots: true, requires: [], tags: [], imageUrl: null }],
-      error: null,
-    });
-
-    const first = await loadCreations();
-    expect(first.cached).toBe(false);
-
-    mockFetchSporeCreations.mockClear();
-    const second = await loadCreations();
-    expect(second.cached).toBe(true);
-    expect(second.fetchedAt).toBe(first.fetchedAt);
-    expect(mockFetchSporeCreations).not.toHaveBeenCalled();
-  });
-
-  it("refetches when force is true", async () => {
-    mockFetchSporeCreations.mockResolvedValue({
-      creations: [{ id: "1", name: "Fresh", author: "Author", type: "creature", stage: "creature", popularity: 50, rating: 4.0, featured: false, screenshots: true, requires: [], tags: [], imageUrl: null }],
-      error: null,
-    });
-
-    await loadCreations();
-    const second = await loadCreations({ force: true });
-    expect(second.cached).toBe(false);
+    const all = await loadAllCreations("NEWEST");
+    expect(all).toHaveLength(501);
+    expect(all[0].name).toBe("C0");
+    expect(all[500].name).toBe("Last");
     expect(mockFetchSporeCreations).toHaveBeenCalledTimes(2);
+    expect(mockFetchSporeCreations).toHaveBeenNthCalledWith(2, {
+      viewType: "NEWEST",
+      startIndex: 500,
+      length: 500,
+      signal: undefined,
+    });
+  });
+
+  it("stops at the fetch cap", async () => {
+    mockFetchSporeCreations.mockResolvedValue({
+      creations: Array.from({ length: 500 }, (_, i) => creation(String(i), `C${i}`)),
+      error: null,
+    });
+
+    const all = await loadAllCreations("NEWEST");
+    expect(all).toHaveLength(2000);
+    expect(mockFetchSporeCreations).toHaveBeenCalledTimes(4);
+  });
+
+  it("falls back to mock when the API errors", async () => {
+    mockFetchSporeCreations.mockResolvedValue({ creations: [], error: "boom" });
+    const all = await loadAllCreations("NEWEST");
+    expect(all).toBe(MOCK_CREATIONS);
+  });
+
+  it("returns an empty list (not mock) when the API succeeds but is empty", async () => {
+    mockFetchSporeCreations.mockResolvedValue({ creations: [], error: null });
+    const all = await loadAllCreations("NEWEST");
+    expect(all).toEqual([]);
   });
 });
 
