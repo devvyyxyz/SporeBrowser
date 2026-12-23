@@ -242,14 +242,21 @@ export function rateLimitMessage(error: Error): string {
   return "GitHub's API rate limit was reached. Please try again in a few minutes.";
 }
 
-export async function fetchMods({ signal, onProgress }: { signal?: AbortSignal; onProgress?: ({ done: number; total: number }) => void }): Promise<{
+export interface ModsProgress {
+  done: number;
+  total: number;
+}
+
+export type ModsProgressCallback = (progress: ModsProgress) => void;
+
+export async function fetchMods({ signal, onProgress }: { signal?: AbortSignal; onProgress?: ModsProgressCallback }): Promise<{
   mods: Mod[];
   fatal: Error | null;
   total: number;
   scanned: number;
   errors: number;
 }> {
-const TOPICS = ["spore-mod", "sporemod", "spore", "spore-api", "spore-mod-list", "spore-mod-catalog"];
+  const TOPICS = ["spore-mod", "sporemod", "spore", "spore-api", "spore-mod-list", "spore-mod-catalog"];
 
   const loadPage = async (topic: string, page: number): Promise<{ items: Array<{ owner: { login: string }; name: string; default_branch: string; html_url: string; homepage: string | null; description: string | null; updated_at: string | null }> }> => {
     const query = new URLSearchParams({
@@ -322,7 +329,7 @@ const TOPICS = ["spore-mod", "sporemod", "spore", "spore-api", "spore-mod-list",
   };
 }
 
-export async function loadMods({ force = false, signal, onProgress }: { force?: boolean; signal?: AbortSignal; onProgress?: ({ done: number; total: number }) => void }): Promise<ModsPageResult> {
+export async function loadMods({ force = false, signal, onProgress }: { force?: boolean; signal?: AbortSignal; onProgress?: ModsProgressCallback }): Promise<ModsPageResult> {
   if (!force) {
     const cached = readModsCache();
     if (cached && Date.now() - cached.fetchedAt < CACHE_TTL) {
