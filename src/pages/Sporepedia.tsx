@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import Creations from "../components/creations/Creations.tsx";
-import CreationsCard from "../components/creations/CreationsCard.tsx";
+import CreationCards from "../components/creations/CreationCards.tsx";
 import solarSystemBg from "../assets/backgrounds/SolarSystem.png";
 import { fetchSporeCreations } from "../api/spore.ts";
 import type { Creation } from "../api/types.ts";
@@ -78,14 +78,16 @@ export default function Sporepedia() {
       </PageHero>
 
       {trending.length > 0 && (
-        <section className="trending-section">
-          <h2 className="section-title">Trending</h2>
-          <div className="trending-grid">
-            {trending.map((creation) => (
-              <CreationsCard key={creation.id} creation={creation} />
-            ))}
-          </div>
-        </section>
+        <CreationCards
+          items={trending.map((c) => ({
+            name: c.name,
+            creator: c.author,
+            image: c.imageUrl ?? undefined,
+            href: `/sporepedia/creations/${c.id}`,
+          }))}
+          title="Trending"
+          seeMoreHref="/creations"
+        />
       )}
 
       <Creations sidebar title="Newest in the Sporepedia" />

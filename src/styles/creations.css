@@ -45,11 +45,6 @@
 .hero-search input{width:100%;padding:10px 40px 10px 14px;border-radius:10px;font:15px "Nunito",sans-serif;background:rgba(255,255,255,.35);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.5);color:#11243a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.08)}
 .hero-search input:focus{outline:none;background:rgba(255,255,255,.5);border-color:rgba(11,88,214,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 4px rgba(11,88,214,.15),0 8px 20px rgba(0,0,0,.1)}
 .hero-search .search-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#0b58d6;padding:4px}
-.trending-section{margin-bottom:16px;padding:16px;border-radius:12px;background:transparent;box-shadow:none;text-align:center}
-.section-title{margin:0 0 12px;font:700 22px/1.2 "Fredoka","Nunito",sans-serif;color:#fff}
-.trending-grid{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;justify-content:center}
-.trending-grid::-webkit-scrollbar{display:none}
-.trending-grid .card{flex:none;width:150px}
 
 .tag-chip{display:inline-block;padding:4px 10px;border:1px solid #9cd;border-radius:999px;background:#fff;color:#13306b;font:700 11px "Nunito",sans-serif;cursor:pointer}
 .tag-chip.on{background:linear-gradient(#ffe678,#f7b81c 55%,#e9a000);color:#3a2a00;border-color:#fffbd0}
@@ -92,3 +87,6 @@
 
 .grid.sort-anim{animation:sortReorder 0.4s ease-out}
 @keyframes sortReorder{from{opacity:0.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.card-header{display:flex;align-items:center;gap:6px;margin-top:6px}
+.type-sprite{width:20px;height:20px;flex:none;object-fit:contain}
